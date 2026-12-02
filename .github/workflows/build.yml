@@ -1,0 +1,30 @@
+# Construção do loja-web (etapa web; spec 12, CORE-14, CORE-35, CORE-36).
+#   build -> builder confiável da organização (aipdlc-checks), tipo site: pacote de site/ publicado como artefato
+#            OCI no GHCR, com a proveniência assinada pelo digest
+# A verificação do artefato (check aipdlc-artefato) não roda aqui: a identidade de verificação (GitHub App
+# aipdlc-verify) a faz no fim deste workflow, conferindo a atestação.
+# Antes de usar fora da demo, fixe cada action pelo SHA completo do commit.
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.sha }}
+
+jobs:
+  build:
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    uses: loja-demo-aipdlc/aipdlc-checks/.github/workflows/build.yml@main
+    with:
+      tipo: site
+      pasta: site
