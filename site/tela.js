@@ -75,6 +75,45 @@ export function voltarVitrine(estado) {
   return { ...estado, visao: 'escolha' };
 }
 
+// ---------- Sessão: clique duplo e resposta velha (fatia 2e) ----------
+// A sessão guarda o cliente, uma geração (muda quando o cliente muda) e a adição em andamento.
+// Cada consulta recebe um ticket com a geração em que começou; se a geração mudou, a resposta é descartada.
+
+export function sessaoInicial(cliente) {
+  return { cliente, geracao: 0, adicionando: null };
+}
+
+export function trocarCliente(sessao, cliente) {
+  return { cliente, geracao: sessao.geracao + 1, adicionando: null };
+}
+
+export function comecarAdicao(sessao) {
+  if (sessao.adicionando !== null) return { sessao, ticket: null };
+  const ticket = { geracao: sessao.geracao, tipo: 'adicao' };
+  return { sessao: { ...sessao, adicionando: ticket }, ticket };
+}
+
+export function comecarConsulta(sessao) {
+  return { sessao, ticket: { geracao: sessao.geracao, tipo: 'saldo' } };
+}
+
+// `indice` presente: foi o + do carrinho; ausente: foi o Adicionar da escolha.
+export function concluirAdicao(sessao, ticket, estado, consulta, indice) {
+  if (!ticket || ticket.geracao !== sessao.geracao) return { sessao, estado, descartada: true };
+  const livre = { ...sessao, adicionando: null };
+  const novo = indice === undefined ? aposAdicionar(estado, consulta) : aposMais(estado, consulta, indice);
+  return { sessao: livre, estado: novo, descartada: false };
+}
+
+export function concluirConsulta(sessao, ticket) {
+  return { sessao, descartada: !ticket || ticket.geracao !== sessao.geracao };
+}
+
+export function controlesDisponiveis(sessao) {
+  const livre = sessao.adicionando === null;
+  return { adicionar: livre, mais: livre };
+}
+
 // ---------- O que mostrar ----------
 
 const reais = (n) => formatarReais(n * 100);
