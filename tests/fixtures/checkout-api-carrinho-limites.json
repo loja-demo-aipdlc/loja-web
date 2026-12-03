@@ -1,0 +1,252 @@
+{
+ "componente": "checkout-api",
+ "rota": "POST /carrinho/limites",
+ "origem": "respostas reais do código do loja-checkout-api (fatia 1, merge 095c839), com a flag limite-proprio-hospedamais ligada, geradas no processo",
+ "url_producao": "https://7wlimzniga5q5z5rjvaket5vsm0djgyw.lambda-url.us-east-1.on.aws",
+ "flag_desligada": "a rota responde 404 para qualquer corpo",
+ "clientes_simulados": {
+  "c-mes-0": 0,
+  "c-mes-1000": 100000,
+  "c-mes-1200": 120000,
+  "c-mes-1500": 150000,
+  "c-mes-2000": 200000,
+  "c-mes-2500": 250000
+ },
+ "sku": "hospedamais",
+ "valores": "centavos",
+ "exemplos": [
+  {
+   "caso": "CA-01 saldo na escolha (carrinho vazio)",
+   "pedido": {
+    "customer_id": "c-mes-1000",
+    "items": []
+   },
+   "status": 200,
+   "resposta": {
+    "ainda_cabe": {
+     "valor_cents": 200000,
+     "unidades": 5
+    },
+    "saldo_pedido_cents": 200000,
+    "saldo_mes_cents": 200000,
+    "limite_que_restringe": "pedido",
+    "barrado": false,
+    "limite_atingido": null,
+    "mensagem": "Ainda cabem R$ 2.000 e 5 unidades neste pedido."
+   }
+  },
+  {
+   "caso": "CA-02 carrinho, pedido restringe",
+   "pedido": {
+    "customer_id": "c-mes-0",
+    "items": [
+     {
+      "sku": "hospedamais",
+      "unit_cents": 50000,
+      "quantity": 2
+     }
+    ]
+   },
+   "status": 200,
+   "resposta": {
+    "ainda_cabe": {
+     "valor_cents": 100000,
+     "unidades": 3
+    },
+    "saldo_pedido_cents": 100000,
+    "saldo_mes_cents": 200000,
+    "limite_que_restringe": "pedido",
+    "barrado": false,
+    "limite_atingido": null,
+    "mensagem": "Ainda cabem R$ 1.000 e 3 unidades neste pedido."
+   }
+  },
+  {
+   "caso": "CA-03 carrinho, mês restringe",
+   "pedido": {
+    "customer_id": "c-mes-1500",
+    "items": [
+     {
+      "sku": "hospedamais",
+      "unit_cents": 50000,
+      "quantity": 2
+     }
+    ]
+   },
+   "status": 200,
+   "resposta": {
+    "ainda_cabe": {
+     "valor_cents": 50000,
+     "unidades": 3
+    },
+    "saldo_pedido_cents": 100000,
+    "saldo_mes_cents": 50000,
+    "limite_que_restringe": "mes",
+    "barrado": false,
+    "limite_atingido": null,
+    "mensagem": "Ainda cabem R$ 500 e 3 unidades neste mês."
+   }
+  },
+  {
+   "caso": "CA-04 carrinho, unidades esgotadas",
+   "pedido": {
+    "customer_id": "c-mes-0",
+    "items": [
+     {
+      "sku": "hospedamais",
+      "unit_cents": 5000,
+      "quantity": 5
+     }
+    ]
+   },
+   "status": 200,
+   "resposta": {
+    "ainda_cabe": {
+     "valor_cents": 175000,
+     "unidades": 0
+    },
+    "saldo_pedido_cents": 175000,
+    "saldo_mes_cents": 275000,
+    "limite_que_restringe": "unidades",
+    "barrado": false,
+    "limite_atingido": null,
+    "mensagem": "Não cabem mais unidades neste pedido. O valor que ainda cabe é R$ 1.750."
+   }
+  },
+  {
+   "caso": "CA-07 adicionar barrado pelo pedido",
+   "pedido": {
+    "customer_id": "c-mes-0",
+    "items": [
+     {
+      "sku": "hospedamais",
+      "unit_cents": 50000,
+      "quantity": 3
+     }
+    ],
+    "add": {
+     "sku": "hospedamais",
+     "unit_cents": 50000,
+     "quantity": 2
+    }
+   },
+   "status": 200,
+   "resposta": {
+    "ainda_cabe": {
+     "valor_cents": 0,
+     "unidades": 0
+    },
+    "saldo_pedido_cents": 0,
+    "saldo_mes_cents": 50000,
+    "limite_que_restringe": "pedido",
+    "barrado": true,
+    "limite_atingido": {
+     "tipo": "pedido",
+     "limite": 200000,
+     "disponivel": 50000
+    },
+    "mensagem": "Limite do pedido atingido: o limite é de R$ 2.000 por pedido e ainda cabem R$ 500. Você pode diminuir a quantidade ou o valor."
+   }
+  },
+  {
+   "caso": "CA-08 adicionar barrado pelo mês",
+   "pedido": {
+    "customer_id": "c-mes-2500",
+    "items": [],
+    "add": {
+     "sku": "hospedamais",
+     "unit_cents": 50000,
+     "quantity": 2
+    }
+   },
+   "status": 200,
+   "resposta": {
+    "ainda_cabe": {
+     "valor_cents": 0,
+     "unidades": 3
+    },
+    "saldo_pedido_cents": 100000,
+    "saldo_mes_cents": 0,
+    "limite_que_restringe": "mes",
+    "barrado": true,
+    "limite_atingido": {
+     "tipo": "mes",
+     "limite": 300000,
+     "disponivel": 50000
+    },
+    "mensagem": "Limite do mês atingido: o limite é de R$ 3.000 por mês e ainda cabem R$ 500 neste mês. Você pode diminuir o valor ou esperar o próximo mês."
+   }
+  },
+  {
+   "caso": "CA-09 adicionar barrado por unidades",
+   "pedido": {
+    "customer_id": "c-mes-0",
+    "items": [
+     {
+      "sku": "hospedamais",
+      "unit_cents": 5000,
+      "quantity": 4
+     }
+    ],
+    "add": {
+     "sku": "hospedamais",
+     "unit_cents": 5000,
+     "quantity": 2
+    }
+   },
+   "status": 200,
+   "resposta": {
+    "ainda_cabe": {
+     "valor_cents": 170000,
+     "unidades": 0
+    },
+    "saldo_pedido_cents": 170000,
+    "saldo_mes_cents": 270000,
+    "limite_que_restringe": "unidades",
+    "barrado": true,
+    "limite_atingido": {
+     "tipo": "unidades",
+     "limite": 5,
+     "disponivel": 1
+    },
+    "mensagem": "Limite de unidades atingido: o limite é de 5 unidades por pedido e ainda cabem 1 unidade. Você pode diminuir a quantidade."
+   }
+  },
+  {
+   "caso": "adicionar que cabe",
+   "pedido": {
+    "customer_id": "c-mes-0",
+    "items": [],
+    "add": {
+     "sku": "hospedamais",
+     "unit_cents": 10000,
+     "quantity": 1
+    }
+   },
+   "status": 200,
+   "resposta": {
+    "ainda_cabe": {
+     "valor_cents": 190000,
+     "unidades": 4
+    },
+    "saldo_pedido_cents": 190000,
+    "saldo_mes_cents": 290000,
+    "limite_que_restringe": "pedido",
+    "barrado": false,
+    "limite_atingido": null,
+    "mensagem": "Ainda cabem R$ 1.900 e 4 unidades neste pedido."
+   }
+  },
+  {
+   "caso": "cliente desconhecido (422)",
+   "pedido": {
+    "customer_id": "c-x",
+    "items": []
+   },
+   "status": 422,
+   "resposta": {
+    "detail": "cliente desconhecido"
+   }
+  }
+ ]
+}
