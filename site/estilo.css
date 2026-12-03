@@ -1,0 +1,8 @@
+body { font-family: system-ui, sans-serif; margin: 0; color: #1d1d1f; }
+main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
+#limites label { display: block; margin: .5rem 0; }
+#limites input, #limites select { font: inherit; padding: .25rem; }
+#limites button { font: inherit; padding: .4rem .8rem; margin: .5rem 0; }
+.nota { font-size: .875rem; color: #555; }
+#aviso.barrado { border-left: 4px solid #b00020; padding: .5rem; background: #fdecea; }
+#aviso.falha { border-left: 4px solid #8a6d00; padding: .5rem; background: #fff8e1; }
