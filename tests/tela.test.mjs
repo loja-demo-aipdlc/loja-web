@@ -262,7 +262,7 @@ test('uow-loja-2026-0209 CA-02: a caixa do carrinho diz quanto ainda pode adicio
   const e = estadoCom(500, 1, [HOSPEDA(500, 2)], 'carrinho');
   const d = descreverCarrinho(e, await consulta('CA-02'));
   assert.equal(d.caixa.classe, '');
-  assert.equal(d.caixa.titulo, 'Você ainda pode adicionar R$ 1.000');
+  assert.equal(d.caixa.titulo, 'Você ainda pode adicionar R$ 1.000 e 3 gift cards');
   assert.equal(d.caixa.detalhe, 'Neste pedido, restam R$ 1.000. No mês, restam R$ 2.000.');
   semPalavraProibida(textos(d));
 });
@@ -270,7 +270,24 @@ test('uow-loja-2026-0209 CA-02: a caixa do carrinho diz quanto ainda pode adicio
 test('uow-loja-2026-0209 CA-03: com o mês restringindo, "pode adicionar" é o valor do mês e os restos vêm da API', async () => {
   const e = estadoCom(500, 1, [HOSPEDA(500, 2)], 'carrinho');
   const d = descreverCarrinho(e, await consulta('CA-03'));
-  assert.equal(d.caixa.titulo, 'Você ainda pode adicionar R$ 500');
+  assert.equal(d.caixa.titulo, 'Você ainda pode adicionar R$ 500 e 3 gift cards');
+  assert.equal(d.caixa.detalhe, 'Neste pedido, restam R$ 1.000. No mês, restam R$ 500.');
+  semPalavraProibida(textos(d));
+});
+
+test('uow-loja-2026-0209 CA-02 CA-03: com 1 unidade que ainda cabe, o título fala "1 gift card" no singular', async () => {
+  const ex = structuredClone(exemplo('CA-03'));
+  ex.resposta.ainda_cabe.unidades = 1;
+  const c = await consultarLimites({
+    fetch: fetchFalso(ex),
+    config: CONFIG_LIGADA,
+    apiUrl: API,
+    customerId: ex.pedido.customer_id,
+    items: ex.pedido.items,
+    add: ex.pedido.add,
+  });
+  const d = descreverCarrinho(estadoCom(500, 1, [HOSPEDA(500, 2)], 'carrinho'), c);
+  assert.equal(d.caixa.titulo, 'Você ainda pode adicionar R$ 500 e 1 gift card');
   assert.equal(d.caixa.detalhe, 'Neste pedido, restam R$ 1.000. No mês, restam R$ 500.');
   semPalavraProibida(textos(d));
 });
