@@ -1,0 +1,189 @@
+# Deploy do loja-web em S3 + CloudFront (uow-loja-2026-0210; spec 12, CORE-20, CORE-35, CORE-36).
+#   liberar -> workflow do aipdlc-checks, que fixa a versão do motor por quórum de governança. Só libera o digest de um
+#              G4 aprovado e ainda válido, com proveniência e verificação. Devolve as flags e o estado de produção
+#              esperado, lidos do registro do G4
+#   deploy  -> environment production (só o branch principal; a role da AWS só aceita este environment):
+#              compara a produção com o estado esperado, grava a release imutável no bucket, troca o origin path da
+#              distribuição com If-Match (a AWS recusa se a distribuição mudou no meio), invalida o cache e testa o
+#              config.json servido. Se o teste falhar, o origin path volta ao anterior
+# A release no ar é o origin path: /releases/<hex do digest>/<id das flags>. O config.json dessa pasta diz o digest e
+# as flags; a identidade de verificação lê os dois para publicar o check aipdlc-deploy.
+# Antes de usar fora da demo, fixe cada action pelo SHA completo do commit.
+name: deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      uow:
+        description: UoW do plano G4 aprovado (uow-loja-AAAA-NNNN)
+        required: true
+      digest:
+        description: Digest do plano (sha256:...)
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-1
+  UOW: ${{ inputs.uow }}
+  DIGEST: ${{ inputs.digest }}
+
+jobs:
+  liberar:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      checks: read
+      attestations: read
+      packages: read
+    uses: loja-demo-aipdlc/aipdlc-checks/.github/workflows/liberar.yml@main
+    with:
+      uow: ${{ inputs.uow }}
+      digest: ${{ inputs.digest }}
+    secrets:
+      AIPDLC_ENGINE_TOKEN: ${{ secrets.AIPDLC_ENGINE_TOKEN }}
+
+  deploy:
+    needs: liberar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL }}
+    permissions:
+      contents: read
+      packages: read
+      id-token: write
+    env:
+      FLAGS: ${{ needs.liberar.outputs.flags }}
+      DIST: ${{ vars.DISTRIBUTION_ID }}
+      BUCKET: ${{ vars.SITE_BUCKET }}
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - name: Entradas e configuração no formato esperado
+        run: |
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::digest inválido"; exit 1; }
+          [[ "$DIST" =~ ^[A-Z0-9]+$ && -n "$BUCKET" && "$SITE_URL" == https://* ]] \
+            || { echo "::error::faltam as variáveis DISTRIBUTION_ID, SITE_BUCKET e SITE_URL do environment"; exit 1; }
+          [[ -z "$FLAGS" || "$FLAGS" =~ ^[a-z0-9-]+(,[a-z0-9-]+)*$ ]] || { echo "::error::flags inválidas: $FLAGS"; exit 1; }
+          # Uma forma só: ordenadas e sem repetição, como o estado esperado do G4
+          echo "FLAGS=$(tr ',' '\n' <<<"$FLAGS" | sed '/^$/d' | sort -u | paste -sd, -)" >> "$GITHUB_ENV"
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Produção igual ao estado esperado pelo G4
+        id: antes
+        env:
+          ESPERADO_DIGEST: ${{ needs.liberar.outputs.expected_digest }}
+          ESPERADO_FLAGS: ${{ needs.liberar.outputs.expected_flags }}
+        run: |
+          set -euo pipefail
+          aws cloudfront get-distribution-config --id "$DIST" --output json > "$RUNNER_TEMP/antes.json"
+          etag=$(jq -er .ETag "$RUNNER_TEMP/antes.json")
+          path=$(jq -r '.DistributionConfig.Origins.Items[0].OriginPath // ""' "$RUNNER_TEMP/antes.json")
+          digest=""; flags=""
+          if [[ "$path" =~ ^/releases/([0-9a-f]{64})/([0-9a-z-]+)$ ]]; then
+            conf=$(aws s3 cp "s3://$BUCKET${path}/config.json" -)
+            digest=$(jq -er .digest <<<"$conf")
+            [ "$digest" = "sha256:${BASH_REMATCH[1]}" ] \
+              || { echo "::error::a produção está inconsistente: o caminho diz sha256:${BASH_REMATCH[1]}, o config.json diz $digest"; exit 1; }
+            flags=$(jq -r '(.flags // {}) | to_entries | map(select(.value == true) | .key) | sort | join(",")' <<<"$conf")
+          fi
+          # Sem release no ar (primeiro deploy), o estado esperado é vazio: nenhum digest e nenhuma flag
+          if [ "$digest" != "$ESPERADO_DIGEST" ] || [ "$flags" != "$ESPERADO_FLAGS" ]; then
+            echo "::error::a produção mudou desde o G4: roda ${digest:-nada} (flags: ${flags:-nenhuma}); o esperado é ${ESPERADO_DIGEST:-nada} (flags: ${ESPERADO_FLAGS:-nenhuma}). É preciso um G4 novo"
+            exit 1
+          fi
+          echo "etag=$etag" >> "$GITHUB_OUTPUT"
+          echo "path=$path" >> "$GITHUB_OUTPUT"
+
+      - uses: oras-project/setup-oras@v1
+        with:
+          version: 1.2.2
+
+      - name: Pacote do GHCR pelo digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "$GH_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          # oras confere o conteúdo pelo digest pedido: um pacote diferente do aprovado não é baixado
+          oras pull "ghcr.io/${GITHUB_REPOSITORY,,}@$DIGEST" -o "$RUNNER_TEMP/pacote"
+          mkdir "$RUNNER_TEMP/site"
+          tar -xzf "$RUNNER_TEMP/pacote/site.tar.gz" -C "$RUNNER_TEMP/site" --no-same-owner --no-same-permissions
+          [ -f "$RUNNER_TEMP/site/index.html" ] || { echo "::error::o pacote não tem index.html"; exit 1; }
+
+      - name: Release imutável no bucket, com o config.json do plano
+        id: release
+        run: |
+          set -euo pipefail
+          if [ -z "$FLAGS" ]; then fid=sem-flags; else fid="f-$(printf '%s' "$FLAGS" | sha256sum | cut -c1-12)"; fi
+          prefix="releases/${DIGEST#sha256:}/$fid"
+          jq -n --arg d "$DIGEST" --arg u "$UOW" --arg f "$FLAGS" \
+            '{digest: $d, uow: $u, flags: ($f | split(",") | map(select(. != "")) | map({(.): true}) | add // {})}' \
+            > "$RUNNER_TEMP/config.json"
+          if aws s3api head-object --bucket "$BUCKET" --key "$prefix/config.json" >/dev/null 2>&1; then
+            # A pasta já existe: só vale reaproveitar se for a mesma release (mesmo digest e flags)
+            aws s3 cp "s3://$BUCKET/$prefix/config.json" "$RUNNER_TEMP/existente.json"
+            jq -e --slurpfile a "$RUNNER_TEMP/config.json" '{digest, flags} == ($a[0] | {digest, flags})' \
+              "$RUNNER_TEMP/existente.json" >/dev/null \
+              || { echo "::error::$prefix já existe com outro conteúdo: uma release não é sobrescrita"; exit 1; }
+            echo "release $prefix já existe, com o mesmo digest e as mesmas flags"
+          else
+            aws s3 cp "$RUNNER_TEMP/site/" "s3://$BUCKET/$prefix/" --recursive --only-show-errors
+            # O config.json vai por último: uma pasta sem ele não é uma release
+            aws s3 cp "$RUNNER_TEMP/config.json" "s3://$BUCKET/$prefix/config.json" \
+              --content-type application/json --cache-control no-cache --only-show-errors
+          fi
+          echo "path=/$prefix" >> "$GITHUB_OUTPUT"
+
+      - name: Origin path na release nova, com teste e volta automática
+        env:
+          NOVO: ${{ steps.release.outputs.path }}
+          ANTERIOR: ${{ steps.antes.outputs.path }}
+          ETAG: ${{ steps.antes.outputs.etag }}
+        run: |
+          set -euo pipefail
+          troca() {  # troca(origin path, If-Match) -> imprime o ETag novo
+            jq --arg p "$1" '.DistributionConfig | .Origins.Items[0].OriginPath = $p' "$RUNNER_TEMP/antes.json" \
+              > "$RUNNER_TEMP/config-distribuicao.json"
+            aws cloudfront update-distribution --id "$DIST" --if-match "$2" \
+              --distribution-config "file://$RUNNER_TEMP/config-distribuicao.json" --query ETag --output text
+          }
+          invalida() {
+            id=$(aws cloudfront create-invalidation --distribution-id "$DIST" --paths '/*' --query Invalidation.Id --output text)
+            aws cloudfront wait invalidation-completed --distribution-id "$DIST" --id "$id"
+          }
+          # Com --if-match, a AWS só troca se a distribuição ainda for a que foi comparada com o G4
+          nova=$(troca "$NOVO" "$ETAG") \
+            || { echo "::error::a distribuição mudou depois da comparação ou a AWS recusou a troca. Nada foi trocado por este deploy"; exit 1; }
+          aws cloudfront wait distribution-deployed --id "$DIST"
+          invalida
+          ok=false
+          for i in $(seq 1 20); do
+            if curl -sf "${SITE_URL%/}/config.json" -o servido.json && curl -sf "${SITE_URL%/}/" -o /dev/null \
+              && jq -e --arg d "$DIGEST" --arg f "$FLAGS" \
+                '.digest == $d and ((.flags // {}) | to_entries | map(select(.value == true) | .key) | sort | join(",")) == $f' \
+                servido.json >/dev/null; then ok=true; break; fi
+            sleep 6
+          done
+          cat servido.json 2>/dev/null || echo "o site não respondeu"
+          if [ "$ok" != true ]; then
+            # A volta também só vale se ninguém mexeu na distribuição depois da troca
+            troca "$ANTERIOR" "$nova" >/dev/null \
+              || { echo "::error::teste falhou, e o origin path NÃO voltou: confira a produção agora"; exit 1; }
+            aws cloudfront wait distribution-deployed --id "$DIST"
+            invalida
+            echo "::error::teste falhou: o origin path voltou para ${ANTERIOR:-o inicial}"; exit 1
+          fi
+          echo "### Em produção: \`$NOVO\`, \`$DIGEST\`, flags: ${FLAGS:-nenhuma}" >> "$GITHUB_STEP_SUMMARY"
