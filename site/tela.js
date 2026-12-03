@@ -111,7 +111,9 @@ export function concluirConsulta(sessao, ticket) {
 
 export function controlesDisponiveis(sessao) {
   const livre = sessao.adicionando === null;
-  return { adicionar: livre, mais: livre };
+  // adicionar: Adicionar da escolha; mais e menos: + e − do carrinho; valor: botões de valor;
+  // quantidade: − e + da escolha.
+  return { adicionar: livre, mais: livre, menos: livre, valor: livre, quantidade: livre };
 }
 
 // ---------- O que mostrar ----------

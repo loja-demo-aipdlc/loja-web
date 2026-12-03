@@ -91,14 +91,17 @@ function montar(config) {
     $('botao-adicionar').textContent = d.botao;
     $('total-escolha').textContent = nb(d.total);
     $('qtd').textContent = d.quantidade;
-    $('adicionar').disabled = !controlesDisponiveis(sessao).adicionar;
-    $('menos').disabled = !d.podeMenos;
-    $('mais').disabled = !d.podeMais;
+    const livres = controlesDisponiveis(sessao);
+    $('adicionar').disabled = !livres.adicionar;
+    $('menos').disabled = !livres.quantidade || !d.podeMenos;
+    $('mais').disabled = !livres.quantidade || !d.podeMais;
     cartao($('cartao-escolha'), d.valores.find((v) => v.selecionado)?.rotulo);
     const valores = $('valores');
     valores.replaceChildren();
     for (const v of d.valores) {
-      valores.append(el('button', v.rotulo, { type: 'button', 'data-valor': String(v.valor), 'aria-pressed': String(v.selecionado) }));
+      const botao = el('button', v.rotulo, { type: 'button', 'data-valor': String(v.valor), 'aria-pressed': String(v.selecionado) });
+      botao.disabled = !livres.valor;
+      valores.append(botao);
     }
     caixa($('caixa-escolha'), d.caixa);
   }
@@ -118,7 +121,9 @@ function montar(config) {
       cartao(mini);
       const menos = el('button', '\u2212', { type: 'button', class: 'redondo', 'aria-label': 'Tirar uma unidade' });
       const mais = el('button', '+', { type: 'button', class: 'redondo', 'aria-label': 'Adicionar uma unidade' });
-      mais.disabled = !controlesDisponiveis(sessao).mais;
+      const livres = controlesDisponiveis(sessao);
+      mais.disabled = !livres.mais;
+      menos.disabled = !livres.menos;
       menos.addEventListener('click', () => aoDiminuir(n));
       mais.addEventListener('click', () => aoMais(n));
       const qtd = el('div', undefined, { class: 'qtd' });
