@@ -6,6 +6,7 @@ import {
   flagLigada,
   consultarLimites,
   carrinhoDepoisDeAdicionar,
+  descreverTela,
 } from './limites.js';
 
 // API do ambiente de produção (URL da função). Não há segredo no site.
@@ -54,25 +55,19 @@ function montar(raiz, config) {
     }
   }
 
-  function mostrar(tela, comoAviso) {
-    aviso.className = '';
-    if (!tela.ok) {
-      aviso.textContent = tela.erro;
-      aviso.className = 'falha';
-      return;
-    }
-    saldo.textContent = `${ROTULOS.saldoMes}: ${tela.saldoMes}`;
-    cabe.textContent = `${ROTULOS.aindaCabe}: ${tela.aindaCabe.valor} e ${tela.aindaCabe.unidades} ${ROTULOS.unidades}`;
-    if (comoAviso || tela.barrado) {
-      aviso.textContent = tela.mensagem;
-      if (tela.barrado) aviso.className = 'barrado';
-    } else {
-      aviso.textContent = '';
-    }
+  // Última consulta sem `add`: base dos saldos mostrados quando a API barra um item.
+  let anterior;
+
+  function mostrar(atual) {
+    const d = descreverTela(atual, anterior);
+    saldo.textContent = d.saldoMes ?? '';
+    cabe.textContent = d.aindaCabe ?? '';
+    aviso.textContent = d.aviso ?? '';
+    aviso.className = d.classe;
   }
 
-  async function atualizar(add) {
-    const tela = await consultarLimites({
+  function atualizar(add) {
+    return consultarLimites({
       fetch: window.fetch.bind(window),
       config,
       apiUrl: API_URL,
@@ -80,27 +75,29 @@ function montar(raiz, config) {
       items,
       add,
     });
-    return tela;
   }
 
   async function consultar(add) {
     aviso.textContent = ROTULOS.consultando;
-    const tela = await atualizar(add);
-    if (add) {
+    aviso.className = '';
+    let tela = await atualizar(add);
+    if (!add) {
+      anterior = tela;
+    } else {
       items = carrinhoDepoisDeAdicionar(items, add, tela);
       desenharCarrinho();
       if (tela.ok && !tela.barrado) {
         // o saldo mostrado deve refletir o carrinho já com o item
-        const depois = await atualizar(undefined);
-        mostrar(depois, false);
-        return;
+        tela = await atualizar(undefined);
+        anterior = tela;
       }
     }
-    mostrar(tela, false);
+    mostrar(tela);
   }
 
   clienteSel.addEventListener('change', () => {
     items = [];
+    anterior = undefined;
     desenharCarrinho();
     consultar();
   });

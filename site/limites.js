@@ -12,7 +12,9 @@ export const ROTULOS = {
   cliente: 'Cliente',
   clienteDemo: 'Cliente de demonstração: não há login.',
   saldoMes: 'Saldo do mês',
-  aindaCabe: 'Ainda cabe neste pedido',
+  aindaCabe: 'Ainda cabe',
+  aindaCabePedido: 'Ainda cabe neste pedido',
+  aindaCabeMes: 'Ainda cabe neste mês',
   unidades: 'unidades',
   valorUnitario: 'Valor de cada unidade (R$)',
   quantidade: 'Quantidade',
@@ -108,4 +110,44 @@ export function carrinhoDepoisDeAdicionar(items, add, tela) {
   const existente = items.find((i) => i.sku === add.sku && i.unit_cents === add.unit_cents);
   if (!existente) return [...items, add];
   return items.map((i) => (i === existente ? { ...i, quantity: i.quantity + add.quantity } : i));
+}
+
+function textoSaldo(t) {
+  return `${ROTULOS.saldoMes}: ${t.saldoMes}`;
+}
+
+function textoAindaCabe(t) {
+  const rotulo =
+    t.limiteQueRestringe === 'pedido'
+      ? ROTULOS.aindaCabePedido
+      : t.limiteQueRestringe === 'mes'
+        ? ROTULOS.aindaCabeMes
+        : ROTULOS.aindaCabe;
+  return `${rotulo}: ${t.aindaCabe.valor} e ${t.aindaCabe.unidades} ${ROTULOS.unidades}`;
+}
+
+// O que a tela mostra, sem DOM. `atual` é a consulta que acabou de voltar; `anterior`, a última consulta sem `add`.
+// classe: '' (normal), 'barrado' (a API barrou o item) ou 'falha' (a consulta não deu certo).
+// Em bloqueio, os saldos vêm de `anterior` (a resposta barrada traz saldos de um carrinho que não existe).
+export function descreverTela(atual, anterior) {
+  const vazio = { classe: '', saldoMes: null, aindaCabe: null, aviso: null, restringe: null };
+  if (!atual || atual.ativo === false) return vazio;
+  if (atual.ok !== true) return { ...vazio, classe: 'falha', aviso: ROTULOS.erroConsulta };
+  if (atual.barrado) {
+    const base = anterior && anterior.ok === true && !anterior.barrado ? anterior : null;
+    return {
+      classe: 'barrado',
+      saldoMes: base ? textoSaldo(base) : null,
+      aindaCabe: base ? textoAindaCabe(base) : null,
+      aviso: atual.mensagem,
+      restringe: base ? base.limiteQueRestringe : null,
+    };
+  }
+  return {
+    classe: '',
+    saldoMes: textoSaldo(atual),
+    aindaCabe: textoAindaCabe(atual),
+    aviso: atual.mensagem,
+    restringe: atual.limiteQueRestringe,
+  };
 }
