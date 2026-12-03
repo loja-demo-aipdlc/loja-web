@@ -24,8 +24,8 @@ main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
   -webkit-font-smoothing: antialiased;
 }
 #limites *, #limites *::before, #limites *::after { box-sizing: border-box; }
-#limites h2, #limites p { margin: 0; }
-#limites button { font: inherit; border: 0; cursor: pointer; color: inherit; }
+:where(#limites) h2, :where(#limites) p { margin: 0; }
+:where(#limites) button { font: inherit; border: 0; cursor: pointer; color: inherit; }
 
 .demo {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
@@ -43,28 +43,28 @@ main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
 }
 
 /* escolha */
-.topo { background: var(--verde); color: #fff; padding: 16px 20px 0; display: flex; flex-direction: column; align-items: center; flex: 1; }
+.topo { background: var(--verde); color: #fff; padding: 16px 20px 30px; display: flex; flex-direction: column; align-items: center; flex: 1; }
 .nav { align-self: flex-start; display: flex; align-items: center; font-weight: 700; font-size: 16px; height: 32px; }
 .topo .cartao { width: 252px; margin: 14px 0 0; transform: rotate(-4deg); transform-origin: 50% 60%; }
 .cartao svg, .miniatura svg { display: block; width: 100%; height: auto; }
 
 .painel {
   position: relative; z-index: 1; margin-top: -26px; background: #fff;
-  border-radius: 32px 32px 0 0; padding: 26px 20px 26px;
+  border-radius: 32px 32px 0 0; padding: 24px 20px 20px;
 }
-.painel h2 { font-size: 32px; line-height: 1.15; font-weight: 800; letter-spacing: -.5px; margin-bottom: 20px; }
+.painel h2 { font-size: 32px; line-height: 1.15; font-weight: 800; letter-spacing: -.5px; margin-bottom: 14px; }
 .rotulo { color: var(--suave); font-size: 15px; font-weight: 500; margin-bottom: 12px; }
-.valores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 24px; }
+.valores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
 .valores button { height: 54px; border-radius: 16px; background: var(--cinza); font-weight: 800; font-size: 14.5px; }
 .valores button[aria-pressed="true"] { background: var(--verde); color: #fff; }
-.linha-qtd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+.linha-qtd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
 .rotulo-forte { font-weight: 700; font-size: 16px; }
 .qtd { display: flex; align-items: center; gap: 0; }
 .qtd span { min-width: 42px; text-align: center; font-weight: 800; font-size: 18px; }
 .redondo { width: 42px; height: 42px; border-radius: 50%; background: var(--cinza); font-size: 22px; font-weight: 700; line-height: 1; display: grid; place-items: center; padding: 0; }
 .redondo:disabled { opacity: .45; cursor: default; }
 
-.caixa { background: var(--creme); border-radius: 16px; padding: 14px 16px; font-size: 15px; line-height: 1.4; font-weight: 500; margin-bottom: 22px; }
+.caixa { background: var(--creme); border-radius: 16px; padding: 14px 16px; font-size: 15px; line-height: 1.4; font-weight: 500; margin-bottom: 16px; }
 .caixa.barrado { background: #fde6e1; color: #7a1a0c; font-weight: 700; box-shadow: inset 4px 0 0 #c4301c; }
 .caixa.falha { background: #fff4cc; color: #5c4600; box-shadow: inset 4px 0 0 #b38600; }
 
@@ -73,12 +73,12 @@ main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
   background: var(--escuro); color: #fff; padding: 0 24px; font-weight: 800; font-size: 16px;
 }
 .principal.centro { justify-content: center; }
-.principal:disabled { opacity: .7; cursor: default; }
+.principal:disabled { opacity: .88; cursor: default; }
 
 /* carrinho */
 .carrinho-topo { padding: 20px 24px 0; flex: 1; }
 .voltar { display: flex; align-items: center; background: none; padding: 0; height: 32px; font-weight: 700; font-size: 15px; margin-left: -6px; }
-#titulo-carrinho { font-size: 34px; line-height: 1.15; font-weight: 800; letter-spacing: -.7px; margin: 18px 0 22px; }
+#titulo-carrinho { font-size: 34px; line-height: 1.15; font-weight: 800; letter-spacing: -.7px; margin: 26px 0 22px; }
 .itens { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
 .item { display: flex; gap: 22px; background: var(--cinza); border-radius: 28px; padding: 22px; margin: 0 -4px; }
 .miniatura { width: 132px; flex: none; }
