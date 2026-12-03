@@ -16,7 +16,7 @@ const UOW = 'uow-loja-2026-0209';
 const PALAVRAS_PROIBIDAS = ['risco', 'fraude', 'antifraude', 'análise', 'analise', 'garantida'];
 
 const contrato = JSON.parse(
-  readFileSync(new URL('../.aipdlc/contratos/checkout-api-carrinho-limites.json', import.meta.url), 'utf-8'),
+  readFileSync(new URL('./fixtures/checkout-api-carrinho-limites.json', import.meta.url), 'utf-8'),
 );
 const API = contrato.url_producao;
 const CONFIG_LIGADA = { flags: { [FLAG]: true } };
