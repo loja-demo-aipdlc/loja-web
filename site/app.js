@@ -1,22 +1,52 @@
-// DOM fino da tela de limites do HospedaMais. Sem regra: a lógica está em limites.js.
+// DOM fino da tela do HospedaMais (escolha e carrinho). Sem regra: a lógica está em limites.js e tela.js.
+import { CLIENTES_DEMO, flagLigada, consultarLimites } from './limites.js';
 import {
-  ROTULOS,
-  SKU,
-  CLIENTES_DEMO,
-  flagLigada,
-  consultarLimites,
-  carrinhoDepoisDeAdicionar,
-  descreverTela,
-} from './limites.js';
+  estadoInicial,
+  escolherValor,
+  alterarQuantidade,
+  pedidoAdicionar,
+  aposAdicionar,
+  pedidoMais,
+  aposMais,
+  diminuir,
+  voltarVitrine,
+  descreverEscolha,
+  descreverCarrinho,
+} from './tela.js';
 
 // API do ambiente de produção (URL da função). Não há segredo no site.
 const API_URL = 'https://7wlimzniga5q5z5rjvaket5vsm0djgyw.lambda-url.us-east-1.on.aws';
+const FONTE = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap';
+
+// Ilustração do cartão HospedaMais, desenhada aqui (ADR-0001). Conteúdo fixo, sem dado do usuário.
+const CARTAO_SVG = `<svg viewBox="0 0 260 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cartão HospedaMais">
+<rect x="4" y="4" width="252" height="342" rx="28" fill="#0e5c47" stroke="#1d8a6c" stroke-width="8"/>
+<rect x="86" y="24" width="88" height="14" rx="7" fill="#fff"/>
+<text x="24" y="86" fill="#fbe9c9" font-family="inherit" font-weight="800" font-size="25" letter-spacing="-.5">HospedaMais</text>
+<circle cx="172" cy="148" r="50" fill="#fbae8a"/>
+<path d="M8 252C70 200 160 206 252 238V300H8Z" fill="#1a8566"/>
+<path d="M8 296H252V318Q252 342 228 342H32Q8 342 8 318Z" fill="#0a4535"/>
+<rect x="78" y="228" width="62" height="62" fill="#fbf3e3"/>
+<rect x="140" y="236" width="26" height="54" fill="#ead9bd"/>
+<rect x="140" y="196" width="14" height="30" fill="#d93a26"/>
+<polygon points="58,244 112,192 172,240 172,250 58,250" fill="#f2452d"/>
+<path d="M96 290V266a9 9 0 0 1 18 0V290Z" fill="#0a4535"/>
+<rect x="146" y="256" width="14" height="14" fill="#fcc419"/>
+<text class="preco" x="24" y="330" fill="#fbe9c9" font-family="inherit" font-weight="800" font-size="30" letter-spacing="-.5"></text>
+</svg>`;
 
 function el(tag, texto, atributos = {}) {
   const e = document.createElement(tag);
   if (texto !== undefined) e.textContent = texto;
   for (const [k, v] of Object.entries(atributos)) e.setAttribute(k, v);
   return e;
+}
+
+const $ = (id) => document.getElementById(id);
+
+function cartao(destino, preco) {
+  destino.innerHTML = CARTAO_SVG;
+  destino.querySelector('.preco').textContent = preco ?? '';
 }
 
 async function carregarConfig() {
@@ -28,107 +58,145 @@ async function carregarConfig() {
   }
 }
 
-function montar(raiz, config) {
-  let items = [];
+function montar(config) {
+  let estado = estadoInicial();
+  let base; // última consulta sem `add`, com o carrinho atual
+  let aviso; // consulta de um adicionar barrado ou com falha, enquanto nada mudar
+  let sequencia = 0;
 
-  const clienteSel = el('select', undefined, { id: 'cliente' });
+  const clienteSel = $('cliente');
   for (const id of CLIENTES_DEMO) clienteSel.append(el('option', id, { value: id }));
-  const valor = el('input', undefined, { id: 'valor', type: 'number', min: '1', step: '1', value: '100' });
-  const qtd = el('input', undefined, { id: 'quantidade', type: 'number', min: '1', step: '1', value: '1' });
-  const botao = el('button', ROTULOS.adicionar, { type: 'button' });
-  const saldo = el('p', '', { id: 'saldo', 'aria-live': 'polite' });
-  const cabe = el('p', '', { id: 'cabe', 'aria-live': 'polite' });
-  const aviso = el('p', '', { id: 'aviso', role: 'status' });
-  const lista = el('ul', undefined, { id: 'carrinho' });
 
-  function rotulado(texto, campo) {
-    const l = el('label', texto + ' ');
-    l.append(campo);
-    return l;
+  const consultar = (pedido) =>
+    consultarLimites({ fetch: window.fetch.bind(window), config, apiUrl: API_URL, ...pedido });
+
+  function caixa(e, c) {
+    e.hidden = c.texto == null;
+    e.textContent = c.texto ?? '';
+    e.className = `caixa ${c.classe}`.trim();
   }
 
-  function desenharCarrinho() {
-    lista.replaceChildren();
-    if (!items.length) lista.append(el('li', ROTULOS.carrinhoVazio));
-    for (const i of items) {
-      lista.append(el('li', `${i.quantity} ${ROTULOS.item} ${i.sku} (R$ ${i.unit_cents / 100} cada)`));
+  function desenharEscolha(consulta) {
+    const d = descreverEscolha(estado, consulta);
+    $('titulo-escolha').textContent = d.titulo;
+    $('botao-adicionar').textContent = d.botao;
+    $('total-escolha').textContent = d.total;
+    $('qtd').textContent = d.quantidade;
+    $('menos').disabled = !d.podeMenos;
+    $('mais').disabled = !d.podeMais;
+    cartao($('cartao-escolha'), d.valores.find((v) => v.selecionado)?.rotulo);
+    const valores = $('valores');
+    valores.replaceChildren();
+    for (const v of d.valores) {
+      valores.append(el('button', v.rotulo, { type: 'button', 'data-valor': String(v.valor), 'aria-pressed': String(v.selecionado) }));
     }
+    caixa($('caixa-escolha'), d.caixa);
   }
 
-  // Última consulta sem `add`: base dos saldos mostrados quando a API barra um item.
-  let anterior;
-
-  function mostrar(atual) {
-    const d = descreverTela(atual, anterior);
-    saldo.textContent = d.saldoMes ?? '';
-    cabe.textContent = d.aindaCabe ?? '';
-    aviso.textContent = d.aviso ?? '';
-    aviso.className = d.classe;
-  }
-
-  function atualizar(add) {
-    return consultarLimites({
-      fetch: window.fetch.bind(window),
-      config,
-      apiUrl: API_URL,
-      customerId: clienteSel.value,
-      items,
-      add,
+  function desenharCarrinho(consulta) {
+    const d = descreverCarrinho(estado, consulta);
+    $('texto-voltar').textContent = d.voltar;
+    $('titulo-carrinho').textContent = d.titulo;
+    $('total-carrinho').textContent = d.total;
+    $('pagar').textContent = d.pagamento.rotulo;
+    $('pagar').disabled = d.pagamento.desabilitado;
+    $('nota-pagamento').textContent = d.pagamento.nota;
+    const itens = $('itens');
+    itens.replaceChildren();
+    d.itens.forEach((i, n) => {
+      const mini = el('div', undefined, { class: 'miniatura' });
+      cartao(mini);
+      const menos = el('button', '\u2212', { type: 'button', class: 'redondo', 'aria-label': 'Tirar uma unidade' });
+      const mais = el('button', '+', { type: 'button', class: 'redondo', 'aria-label': 'Adicionar uma unidade' });
+      menos.addEventListener('click', () => aoDiminuir(n));
+      mais.addEventListener('click', () => aoMais(n));
+      const qtd = el('div', undefined, { class: 'qtd' });
+      qtd.append(menos, el('span', String(i.quantidade)), mais);
+      const info = el('div', undefined, { class: 'item-info' });
+      info.append(el('div', i.nome, { class: 'item-nome' }), el('div', i.preco, { class: 'item-preco' }), qtd);
+      const linha = el('div', undefined, { class: 'item' });
+      linha.append(mini, info);
+      itens.append(linha);
     });
+    const c = $('caixa-carrinho');
+    c.hidden = d.caixa.titulo == null && d.caixa.detalhe == null;
+    c.className = `caixa ${d.caixa.classe}`.trim();
+    $('caixa-carrinho-titulo').textContent = d.caixa.titulo ?? '';
+    $('caixa-carrinho-titulo').hidden = d.caixa.titulo == null;
+    $('caixa-carrinho-detalhe').textContent = d.caixa.detalhe ?? '';
   }
 
-  async function consultar(add) {
-    aviso.textContent = ROTULOS.consultando;
-    aviso.className = '';
-    let tela = await atualizar(add);
-    if (!add) {
-      anterior = tela;
-    } else {
-      items = carrinhoDepoisDeAdicionar(items, add, tela);
-      desenharCarrinho();
-      if (tela.ok && !tela.barrado) {
-        // o saldo mostrado deve refletir o carrinho já com o item
-        tela = await atualizar(undefined);
-        anterior = tela;
-      }
-    }
-    mostrar(tela);
+  function desenhar() {
+    const consulta = aviso ?? base;
+    $('tela-escolha').hidden = estado.visao !== 'escolha';
+    $('tela-carrinho').hidden = estado.visao !== 'carrinho';
+    if (estado.visao === 'escolha') desenharEscolha(consulta);
+    else desenharCarrinho(consulta);
+  }
+
+  // Consulta o carrinho atual (sem `add`) e redesenha.
+  async function atualizar() {
+    const minha = ++sequencia;
+    desenhar();
+    const r = await consultar({ customerId: clienteSel.value, items: estado.items });
+    if (minha !== sequencia) return;
+    base = r;
+    desenhar();
+  }
+
+  function mudou(novo) {
+    estado = novo;
+    aviso = undefined;
+    return atualizar();
+  }
+
+  async function aoAdicionar() {
+    const r = await consultar(pedidoAdicionar(estado, clienteSel.value));
+    const novo = aposAdicionar(estado, r);
+    if (novo.visao === 'carrinho') return mudou(novo);
+    aviso = r.ativo === false ? undefined : r;
+    desenhar();
+  }
+
+  async function aoMais(indice) {
+    const r = await consultar(pedidoMais(estado, clienteSel.value, indice));
+    const novo = aposMais(estado, r, indice);
+    if (novo.items !== estado.items) return mudou(novo);
+    aviso = r.ativo === false ? undefined : r;
+    desenhar();
+  }
+
+  // Valor e quantidade não mudam o carrinho: só redesenha, sem consultar de novo.
+  function escolheu(novo) {
+    estado = novo;
+    aviso = undefined;
+    desenhar();
+  }
+
+  function aoDiminuir(indice) {
+    return mudou(diminuir(estado, indice));
   }
 
   clienteSel.addEventListener('change', () => {
-    items = [];
-    anterior = undefined;
-    desenharCarrinho();
-    consultar();
+    base = undefined;
+    mudou(estadoInicial());
   });
-  botao.addEventListener('click', () => {
-    const cents = Math.round(Number(valor.value) * 100);
-    const quantity = Math.floor(Number(qtd.value));
-    if (!(cents > 0) || !(quantity > 0)) return;
-    consultar({ sku: SKU, unit_cents: cents, quantity });
+  $('valores').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-valor]');
+    if (b) escolheu(escolherValor(estado, Number(b.dataset.valor)));
   });
+  $('menos').addEventListener('click', () => escolheu(alterarQuantidade(estado, -1)));
+  $('mais').addEventListener('click', () => escolheu(alterarQuantidade(estado, +1)));
+  $('adicionar').addEventListener('click', aoAdicionar);
+  $('voltar').addEventListener('click', () => escolheu(voltarVitrine(estado)));
 
-  raiz.append(
-    el('h2', ROTULOS.titulo),
-    rotulado(ROTULOS.cliente, clienteSel),
-    el('p', ROTULOS.clienteDemo, { class: 'nota' }),
-    saldo,
-    cabe,
-    rotulado(ROTULOS.valorUnitario, valor),
-    rotulado(ROTULOS.quantidade, qtd),
-    botao,
-    aviso,
-    el('h3', ROTULOS.carrinho),
-    lista,
-  );
-  desenharCarrinho();
-
-  return consultar;
+  return atualizar;
 }
 
 const config = await carregarConfig();
 if (flagLigada(config)) {
-  const secao = document.getElementById('limites');
-  secao.hidden = false;
-  montar(secao, config)();
+  document.head.append(el('link', undefined, { rel: 'stylesheet', href: FONTE }));
+  $('pagina').hidden = true;
+  $('limites').hidden = false;
+  await montar(config)();
 }
