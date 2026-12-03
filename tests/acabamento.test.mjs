@@ -17,7 +17,7 @@ import {
 } from '../site/tela.js';
 
 // Fatia 2e (acabamento): clique duplo e resposta velha, sem DOM.
-// Enquanto uma consulta de adicionar está em andamento, "Adicionar" e "+" ficam indisponíveis.
+// Enquanto uma consulta de adicionar está em andamento, Adicionar, +, −, valor e quantidade ficam indisponíveis.
 // Resposta de uma consulta de outro cliente é descartada: não muda a tela nem o carrinho do cliente novo.
 
 const contrato = JSON.parse(
@@ -64,6 +64,11 @@ async function consulta(prefixo, config = CONFIG_LIGADA) {
   });
 }
 
+// Controles que mudam o pedido: com uma adição em andamento, todos ficam indisponíveis.
+// A troca de cliente não é um deles: ela descarta a resposta pendente.
+const LIVRES = { adicionar: true, mais: true, menos: true, valor: true, quantidade: true };
+const TRAVADOS = { adicionar: false, mais: false, menos: false, valor: false, quantidade: false };
+
 const HOSPEDA = (reais, quantity) => ({ sku: 'hospedamais', unit_cents: reais * 100, quantity });
 
 function estadoCom(valor, quantidade, items = [], visao = 'escolha') {
@@ -72,25 +77,25 @@ function estadoCom(valor, quantidade, items = [], visao = 'escolha') {
 
 // ---------- clique duplo ----------
 
-test('uow-loja-2026-0209 2e sessão: sem consulta em andamento, Adicionar e + estão disponíveis', () => {
+test('uow-loja-2026-0209 2e sessão: sem consulta em andamento, todos os controles do pedido estão disponíveis', () => {
   const s = sessaoInicial(A);
   assert.equal(s.cliente, A);
-  assert.deepEqual(controlesDisponiveis(s), { adicionar: true, mais: true });
+  assert.deepEqual(controlesDisponiveis(s), LIVRES);
 });
 
-test('uow-loja-2026-0209 CA-07 CA-08 CA-09: enquanto a consulta de adicionar não volta, Adicionar e + ficam indisponíveis', async () => {
+test('uow-loja-2026-0209 CA-07 CA-08 CA-09: enquanto a consulta de adicionar não volta, Adicionar, +, −, valor e quantidade ficam indisponíveis', async () => {
   const e = estadoCom(100, 1);
   const f = fetchPendente(exemplo('adicionar que cabe'));
   const { sessao, ticket } = comecarAdicao(sessaoInicial(A));
   assert.ok(ticket);
-  assert.deepEqual(controlesDisponiveis(sessao), { adicionar: false, mais: false });
+  assert.deepEqual(controlesDisponiveis(sessao), TRAVADOS);
 
   const promessa = consultar(f, pedidoAdicionar(e, A));
-  assert.deepEqual(controlesDisponiveis(sessao), { adicionar: false, mais: false });
+  assert.deepEqual(controlesDisponiveis(sessao), TRAVADOS);
   f.liberar();
   const r = await promessa;
   const fim = concluirAdicao(sessao, ticket, e, r);
-  assert.deepEqual(controlesDisponiveis(fim.sessao), { adicionar: true, mais: true });
+  assert.deepEqual(controlesDisponiveis(fim.sessao), LIVRES);
 });
 
 test('uow-loja-2026-0209 CA-07 CA-08 CA-09: um segundo Adicionar durante a consulta não começa outra e não soma o item de novo', async () => {
@@ -129,7 +134,7 @@ test('uow-loja-2026-0209 CA-07 CA-08 CA-09: com a API barrando, o item não entr
     assert.equal(fim.descartada, false, prefixo);
     assert.equal(fim.estado.visao, 'escolha', prefixo);
     assert.deepEqual(fim.estado.items, [HOSPEDA(50, 1)], prefixo);
-    assert.deepEqual(controlesDisponiveis(fim.sessao), { adicionar: true, mais: true }, prefixo);
+    assert.deepEqual(controlesDisponiveis(fim.sessao), LIVRES, prefixo);
   }
 });
 
@@ -139,7 +144,7 @@ test('uow-loja-2026-0209 CA-07 CA-08 CA-09: com a API barrando, o + não muda o 
     const { sessao, ticket } = comecarAdicao(sessaoInicial(A));
     const fim = concluirAdicao(sessao, ticket, e, await consulta(prefixo), 0);
     assert.deepEqual(fim.estado.items, [HOSPEDA(500, 2)], prefixo);
-    assert.deepEqual(controlesDisponiveis(fim.sessao), { adicionar: true, mais: true }, prefixo);
+    assert.deepEqual(controlesDisponiveis(fim.sessao), LIVRES, prefixo);
   }
 });
 
@@ -149,13 +154,13 @@ test('uow-loja-2026-0209 2e sessão: consulta com falha não adiciona o item e l
   const fim = concluirAdicao(sessao, ticket, e, await consulta('cliente desconhecido'));
   assert.deepEqual(fim.estado.items, []);
   assert.equal(fim.estado.visao, 'escolha');
-  assert.deepEqual(controlesDisponiveis(fim.sessao), { adicionar: true, mais: true });
+  assert.deepEqual(controlesDisponiveis(fim.sessao), LIVRES);
 });
 
-test('uow-loja-2026-0209 2e sessão: consulta de saldo (sem add) não bloqueia Adicionar nem +', () => {
+test('uow-loja-2026-0209 2e sessão: consulta de saldo (sem add) não bloqueia nenhum controle', () => {
   const { sessao, ticket } = comecarConsulta(sessaoInicial(A));
   assert.ok(ticket);
-  assert.deepEqual(controlesDisponiveis(sessao), { adicionar: true, mais: true });
+  assert.deepEqual(controlesDisponiveis(sessao), LIVRES);
   const fim = concluirConsulta(sessao, ticket);
   assert.equal(fim.descartada, false);
 });
@@ -210,11 +215,11 @@ test('uow-loja-2026-0209 CA-07 CA-08 CA-09: resposta do + de um cliente trocado 
   assert.deepEqual(fim.estado.items, [HOSPEDA(500, 1)]);
 });
 
-test('uow-loja-2026-0209 CA-07 CA-08 CA-09: trocar o cliente com consulta em andamento libera Adicionar e + para o cliente novo', () => {
+test('uow-loja-2026-0209 CA-07 CA-08 CA-09: trocar o cliente com consulta em andamento libera todos os controles para o cliente novo', () => {
   const antigo = comecarAdicao(sessaoInicial(A));
-  assert.deepEqual(controlesDisponiveis(antigo.sessao), { adicionar: false, mais: false });
+  assert.deepEqual(controlesDisponiveis(antigo.sessao), TRAVADOS);
   const trocada = trocarCliente(antigo.sessao, B);
-  assert.deepEqual(controlesDisponiveis(trocada), { adicionar: true, mais: true });
+  assert.deepEqual(controlesDisponiveis(trocada), LIVRES);
   assert.notEqual(comecarAdicao(trocada).ticket, null);
 });
 
@@ -225,14 +230,14 @@ test('uow-loja-2026-0209 CA-07 CA-08 CA-09: a resposta velha não libera a consu
 
   const velha = concluirAdicao(novo.sessao, antigo.ticket, estadoInicial(), await consulta('adicionar que cabe'));
   assert.equal(velha.descartada, true);
-  assert.deepEqual(controlesDisponiveis(velha.sessao), { adicionar: false, mais: false });
+  assert.deepEqual(controlesDisponiveis(velha.sessao), TRAVADOS);
   assert.equal(comecarAdicao(velha.sessao).ticket, null);
 
   const e = estadoCom(100, 1);
   const fim = concluirAdicao(velha.sessao, novo.ticket, e, await consulta('adicionar que cabe'));
   assert.equal(fim.descartada, false);
   assert.deepEqual(fim.estado.items, [HOSPEDA(100, 1)]);
-  assert.deepEqual(controlesDisponiveis(fim.sessao), { adicionar: true, mais: true });
+  assert.deepEqual(controlesDisponiveis(fim.sessao), LIVRES);
 });
 
 test('uow-loja-2026-0209 CA-01 CA-02 CA-03: resposta de saldo de um cliente trocado é descartada; a do cliente atual vale', () => {
@@ -253,5 +258,57 @@ test('uow-loja-2026-0209 2e flag desligada: sem consulta, nada entra no carrinho
   const { sessao, ticket } = comecarAdicao(sessaoInicial(A));
   const fim = concluirAdicao(sessao, ticket, e, desligada);
   assert.deepEqual(fim.estado.items, []);
-  assert.deepEqual(controlesDisponiveis(fim.sessao), { adicionar: true, mais: true });
+  assert.deepEqual(controlesDisponiveis(fim.sessao), LIVRES);
+});
+
+// ---------- achado D-01: nada muda o pedido durante a adição ----------
+
+test('uow-loja-2026-0209 CA-07 CA-08 CA-09: durante a adição, − , valor e quantidade também ficam indisponíveis, um a um', () => {
+  const { sessao } = comecarAdicao(sessaoInicial(A));
+  const c = controlesDisponiveis(sessao);
+  for (const nome of ['adicionar', 'mais', 'menos', 'valor', 'quantidade']) {
+    assert.equal(c[nome], false, nome);
+  }
+  assert.deepEqual(Object.keys(c).sort(), ['adicionar', 'mais', 'menos', 'quantidade', 'valor']);
+});
+
+test('uow-loja-2026-0209 CA-07 CA-08 CA-09: todos os controles voltam quando a adição aceita termina', async () => {
+  const e = estadoCom(100, 1);
+  const { sessao, ticket } = comecarAdicao(sessaoInicial(A));
+  assert.deepEqual(controlesDisponiveis(sessao), TRAVADOS);
+  const fim = concluirAdicao(sessao, ticket, e, await consulta('adicionar que cabe'));
+  assert.deepEqual(controlesDisponiveis(fim.sessao), LIVRES);
+});
+
+test('uow-loja-2026-0209 CA-07 CA-08 CA-09: todos os controles voltam quando a API barra a adição', async () => {
+  for (const prefixo of ['CA-07', 'CA-08', 'CA-09']) {
+    const { sessao, ticket } = comecarAdicao(sessaoInicial(A));
+    const fim = concluirAdicao(sessao, ticket, estadoCom(500, 2, [HOSPEDA(50, 1)]), await consulta(prefixo));
+    assert.deepEqual(controlesDisponiveis(fim.sessao), LIVRES, prefixo);
+  }
+});
+
+test('uow-loja-2026-0209 CA-07 CA-08 CA-09: todos os controles voltam quando a adição é descartada pela troca de cliente', async () => {
+  const antigo = comecarAdicao(sessaoInicial(A));
+  const trocada = trocarCliente(antigo.sessao, B);
+  assert.equal(trocada.cliente, B);
+  assert.deepEqual(controlesDisponiveis(trocada), LIVRES);
+  const fim = concluirAdicao(trocada, antigo.ticket, estadoInicial(), await consulta('adicionar que cabe'));
+  assert.equal(fim.descartada, true);
+  assert.deepEqual(controlesDisponiveis(fim.sessao), LIVRES);
+});
+
+test('uow-loja-2026-0209 CA-07 CA-08 CA-09: a troca de cliente continua possível durante a adição', () => {
+  const antigo = comecarAdicao(sessaoInicial(A));
+  assert.deepEqual(controlesDisponiveis(antigo.sessao), TRAVADOS);
+  const trocada = trocarCliente(antigo.sessao, B);
+  assert.equal(trocada.cliente, B);
+});
+
+test('uow-loja-2026-0209 CA-07 CA-08 CA-09: consulta de saldo (sem add) não trava −, valor nem quantidade', () => {
+  const { sessao } = comecarConsulta(sessaoInicial(A));
+  const c = controlesDisponiveis(sessao);
+  assert.equal(c.menos, true);
+  assert.equal(c.valor, true);
+  assert.equal(c.quantidade, true);
 });
