@@ -1,5 +1,6 @@
 /* Página de hoje (flag desligada) */
 body { font-family: system-ui, sans-serif; margin: 0; color: #1d1d1f; }
+body:has(#limites:not([hidden])) { background: #0e5c47; }
 main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
 
 /* Tela de limites do HospedaMais (fatia 2c): segue as telas de referência, em coluna de 390 px */

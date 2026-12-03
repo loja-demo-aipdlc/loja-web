@@ -31,11 +31,12 @@ const CARTAO_SVG = `<svg viewBox="0 0 260 350" xmlns="http://www.w3.org/2000/svg
 <circle cx="172" cy="148" r="50" fill="#fbae8a"/>
 <path d="M8 252C70 200 160 206 252 238V300H8Z" fill="#1a8566"/>
 <path d="M8 296H252V318Q252 342 228 342H32Q8 342 8 318Z" fill="#0a4535"/>
-<rect x="142" y="252" width="60" height="38" fill="#fbf3e3"/>
-<rect x="190" y="224" width="12" height="26" fill="#b5412a"/>
-<polygon points="132,256 172,218 212,256 212,260 132,260" fill="#f2452d"/>
-<path d="M163 290V276a9 9 0 0 1 18 0V290Z" fill="#0a4535"/>
-<rect x="148" y="268" width="10" height="10" fill="#fcc419"/>
+<rect x="152" y="180" width="12" height="36" fill="#b5412a"/>
+<rect x="92" y="242" width="84" height="38" fill="#fbf3e3"/>
+<rect x="152" y="242" width="24" height="38" fill="#efd9b4"/>
+<polygon points="78,240 132,186 186,240 186,246 78,246" fill="#f2452d"/>
+<path d="M102 280V266a9 9 0 0 1 18 0V280Z" fill="#0a4535"/>
+<rect x="157" y="254" width="12" height="12" fill="#fcc419"/>
 <text class="preco" x="24" y="330" fill="#fbe9c9" font-family="inherit" font-weight="800" font-size="30" ></text>
 </svg>`;
 
