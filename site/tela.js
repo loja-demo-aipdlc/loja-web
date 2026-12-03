@@ -108,9 +108,10 @@ export function descreverCarrinho(estado, consulta) {
     } else if (consulta.aindaCabe.unidades === 0 || consulta.aindaCabe.valor === reais(0)) {
       caixa = { classe: '', titulo: null, detalhe: consulta.mensagem };
     } else {
+      const n = consulta.aindaCabe.unidades;
       caixa = {
         classe: '',
-        titulo: `Você ainda pode adicionar ${consulta.aindaCabe.valor}`,
+        titulo: `Você ainda pode adicionar ${consulta.aindaCabe.valor} e ${n} ${n === 1 ? 'gift card' : 'gift cards'}`,
         detalhe: `Neste pedido, restam ${consulta.saldoPedido}. No mês, restam ${consulta.saldoMes}.`,
       };
     }

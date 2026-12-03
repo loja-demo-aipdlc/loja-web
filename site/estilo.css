@@ -45,17 +45,18 @@ main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
 /* escolha */
 .topo { background: var(--verde); color: #fff; padding: 16px 20px 30px; display: flex; flex-direction: column; align-items: center; flex: 1; }
 .nav { align-self: flex-start; display: flex; align-items: center; font-weight: 700; font-size: 16px; height: 32px; }
-.topo .cartao { width: 252px; margin: 14px 0 0; transform: rotate(-4deg); transform-origin: 50% 60%; }
+.topo .cartao { flex: 1 1 0; min-height: 120px; max-height: 340px; width: 100%; margin: 14px 0 0; display: flex; justify-content: center; transform: rotate(-4deg); transform-origin: 50% 60%; }
+.topo .cartao svg { height: 100%; width: auto; max-width: 252px; }
 .cartao svg, .miniatura svg { display: block; width: 100%; height: auto; }
 
 .painel {
   position: relative; z-index: 1; margin-top: -26px; background: #fff;
   border-radius: 32px 32px 0 0; padding: 24px 20px 20px;
 }
-.painel h2 { font-size: 32px; line-height: 1.15; font-weight: 800; letter-spacing: -.5px; margin-bottom: 14px; }
+.painel h2 { font-size: 32px; line-height: 1.15; font-weight: 800; letter-spacing: -.3px; margin-bottom: 14px; }
 .rotulo { color: var(--suave); font-size: 15px; font-weight: 500; margin-bottom: 12px; }
 .valores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
-.valores button { height: 54px; border-radius: 16px; background: var(--cinza); font-weight: 800; font-size: 14.5px; }
+.valores button { white-space: nowrap; letter-spacing: 0; height: 54px; border-radius: 16px; background: var(--cinza); font-weight: 800; font-size: 14.5px; }
 .valores button[aria-pressed="true"] { background: var(--verde); color: #fff; }
 .linha-qtd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
 .rotulo-forte { font-weight: 700; font-size: 16px; }
@@ -72,17 +73,20 @@ main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
   display: flex; align-items: center; justify-content: space-between; width: 100%; height: 60px; border-radius: 30px;
   background: var(--escuro); color: #fff; padding: 0 24px; font-weight: 800; font-size: 16px;
 }
+.principal span, .total strong, .item-preco { white-space: nowrap; }
 .principal.centro { justify-content: center; }
 .principal:disabled { opacity: .88; cursor: default; }
 
 /* carrinho */
 .carrinho-topo { padding: 20px 24px 0; flex: 1; }
 .voltar { display: flex; align-items: center; background: none; padding: 0; height: 32px; font-weight: 700; font-size: 15px; margin-left: -6px; }
-#titulo-carrinho { font-size: 34px; line-height: 1.15; font-weight: 800; letter-spacing: -.7px; margin: 26px 0 22px; }
+#titulo-carrinho { font-size: 32px; line-height: 1.15; font-weight: 800; letter-spacing: -.7px; margin: 26px 0 22px; }
 .itens { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
 .item { display: flex; gap: 22px; background: var(--cinza); border-radius: 28px; padding: 22px; margin: 0 -4px; }
 .miniatura { width: 132px; flex: none; }
 .miniatura svg { border-radius: 14px; }
+.miniatura rect:first-child { stroke: none; }
+.miniatura path:nth-of-type(2) { display: none; }
 .item-info { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .item-nome { font-size: 20px; font-weight: 800; letter-spacing: -.3px; }
 .item-preco { color: var(--suave); font-size: 15px; margin-top: 4px; }
@@ -96,6 +100,9 @@ main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
 
 .rodape { padding: 0 20px 24px; border-top: 0; }
 .total { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #e3e1ea; padding: 26px 0 24px; }
-.rotulo-total { color: var(--suave); font-size: 17px; }
-.total strong { font-size: 30px; font-weight: 800; letter-spacing: -.8px; }
+.rotulo-total { color: var(--suave); font-size: 15px; opacity: .85; }
+.total strong { font-size: 26px; font-weight: 800; letter-spacing: 0; }
 .nota-pagamento { text-align: center; color: var(--suave); font-size: 12px; margin-top: 8px; }
+
+/* o espaço depois de R$ em negrito fica estreito na fonte: um pouco mais de respiro */
+.valores button, .principal span, .total strong, .item-preco, .caixa, #caixa-carrinho { word-spacing: .12em; }

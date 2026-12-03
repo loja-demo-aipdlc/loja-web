@@ -22,22 +22,24 @@ const FONTE = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@5
 const CARTAO_SVG = `<svg viewBox="0 0 260 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cartão HospedaMais">
 <rect x="4" y="4" width="252" height="342" rx="28" fill="#0e5c47" stroke="#1d8a6c" stroke-width="8"/>
 <rect x="86" y="24" width="88" height="14" rx="7" fill="#fff"/>
-<text x="24" y="86" fill="#fbe9c9" font-family="inherit" font-weight="800" font-size="25" letter-spacing="-.5">HospedaMais</text>
+<text x="24" y="86" fill="#fbe9c9" font-family="inherit" font-weight="800" font-size="25">HospedaMais</text>
 <circle cx="172" cy="148" r="50" fill="#fbae8a"/>
 <path d="M8 252C70 200 160 206 252 238V300H8Z" fill="#1a8566"/>
 <path d="M8 296H252V318Q252 342 228 342H32Q8 342 8 318Z" fill="#0a4535"/>
-<rect x="78" y="228" width="62" height="62" fill="#fbf3e3"/>
-<rect x="140" y="236" width="26" height="54" fill="#ead9bd"/>
-<rect x="140" y="196" width="14" height="30" fill="#d93a26"/>
-<polygon points="58,244 112,192 172,240 172,250 58,250" fill="#f2452d"/>
-<path d="M96 290V266a9 9 0 0 1 18 0V290Z" fill="#0a4535"/>
-<rect x="146" y="256" width="14" height="14" fill="#fcc419"/>
-<text class="preco" x="24" y="330" fill="#fbe9c9" font-family="inherit" font-weight="800" font-size="30" letter-spacing="-.5"></text>
+<rect x="142" y="252" width="60" height="38" fill="#fbf3e3"/>
+<rect x="190" y="224" width="12" height="26" fill="#b5412a"/>
+<polygon points="132,256 172,218 212,256 212,260 132,260" fill="#f2452d"/>
+<path d="M163 290V276a9 9 0 0 1 18 0V290Z" fill="#0a4535"/>
+<rect x="148" y="268" width="10" height="10" fill="#fcc419"/>
+<text class="preco" x="24" y="330" fill="#fbe9c9" font-family="inherit" font-weight="800" font-size="30" ></text>
 </svg>`;
+
+// Só na exibição: o espaço depois de R$ não separa o símbolo do número na quebra de linha.
+const nb = (t) => (typeof t === 'string' ? t.replace(/R\$ /g, 'R$\u00a0') : t);
 
 function el(tag, texto, atributos = {}) {
   const e = document.createElement(tag);
-  if (texto !== undefined) e.textContent = texto;
+  if (texto !== undefined) e.textContent = nb(texto);
   for (const [k, v] of Object.entries(atributos)) e.setAttribute(k, v);
   return e;
 }
@@ -46,7 +48,7 @@ const $ = (id) => document.getElementById(id);
 
 function cartao(destino, preco) {
   destino.innerHTML = CARTAO_SVG;
-  destino.querySelector('.preco').textContent = preco ?? '';
+  destino.querySelector('.preco').textContent = nb(preco ?? '');
 }
 
 async function carregarConfig() {
@@ -72,7 +74,7 @@ function montar(config) {
 
   function caixa(e, c) {
     e.hidden = c.texto == null;
-    e.textContent = c.texto ?? '';
+    e.textContent = nb(c.texto ?? '');
     e.className = `caixa ${c.classe}`.trim();
   }
 
@@ -80,7 +82,7 @@ function montar(config) {
     const d = descreverEscolha(estado, consulta);
     $('titulo-escolha').textContent = d.titulo;
     $('botao-adicionar').textContent = d.botao;
-    $('total-escolha').textContent = d.total;
+    $('total-escolha').textContent = nb(d.total);
     $('qtd').textContent = d.quantidade;
     $('menos').disabled = !d.podeMenos;
     $('mais').disabled = !d.podeMais;
@@ -97,7 +99,7 @@ function montar(config) {
     const d = descreverCarrinho(estado, consulta);
     $('texto-voltar').textContent = d.voltar;
     $('titulo-carrinho').textContent = d.titulo;
-    $('total-carrinho').textContent = d.total;
+    $('total-carrinho').textContent = nb(d.total);
     $('pagar').textContent = d.pagamento.rotulo;
     $('pagar').disabled = d.pagamento.desabilitado;
     $('nota-pagamento').textContent = d.pagamento.nota;
@@ -121,9 +123,9 @@ function montar(config) {
     const c = $('caixa-carrinho');
     c.hidden = d.caixa.titulo == null && d.caixa.detalhe == null;
     c.className = `caixa ${d.caixa.classe}`.trim();
-    $('caixa-carrinho-titulo').textContent = d.caixa.titulo ?? '';
+    $('caixa-carrinho-titulo').textContent = nb(d.caixa.titulo ?? '');
     $('caixa-carrinho-titulo').hidden = d.caixa.titulo == null;
-    $('caixa-carrinho-detalhe').textContent = d.caixa.detalhe ?? '';
+    $('caixa-carrinho-detalhe').textContent = nb(d.caixa.detalhe ?? '');
   }
 
   function desenhar() {
