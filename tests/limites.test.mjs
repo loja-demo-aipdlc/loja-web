@@ -38,7 +38,9 @@ function fetchFalso(status, corpo) {
   return fn;
 }
 
-async function consultarComo(ex, config = CONFIG_LIGADA) {
+// Sem o 2º argumento usa a config ligada; um undefined passado de propósito chega ao código ('sem config.json').
+async function consultarComo(ex, ...resto) {
+  const config = resto.length ? resto[0] : CONFIG_LIGADA;
   const f = fetchFalso(ex.status, ex.resposta);
   const tela = await consultarLimites({
     fetch: f,
