@@ -1,5 +1,53 @@
 <!doctype html>
 <html lang="pt-BR">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Loja Demo</title><link rel="stylesheet" href="estilo.css"></head>
-<body><main><h1>Loja Demo</h1><p>Loja fictícia de demonstração. A tela de gift cards chega pela uow-loja-2026-0209.</p><section id="limites" hidden></section></main><script type="module" src="app.js"></script></body>
+<body>
+<main id="pagina"><h1>Loja Demo</h1><p>Loja fictícia de demonstração. A tela de gift cards chega pela uow-loja-2026-0209.</p></main>
+<div id="limites" hidden>
+  <div class="demo">
+    <label>Cliente <select id="cliente"></select></label>
+    <span>Cliente de demonstração: não há login</span>
+  </div>
+
+  <section id="tela-escolha" class="tela">
+    <header class="topo">
+      <p class="nav"><span class="seta"></span><span id="nav-gift">Gift card</span></p>
+      <div id="cartao-escolha" class="cartao"></div>
+    </header>
+    <div class="painel">
+      <h2 id="titulo-escolha"></h2>
+      <p class="rotulo">Valor</p>
+      <div id="valores" class="valores"></div>
+      <div class="linha-qtd">
+        <span class="rotulo-forte">Quantidade</span>
+        <div class="qtd">
+          <button type="button" id="menos" class="redondo" aria-label="Diminuir a quantidade">&minus;</button>
+          <span id="qtd" aria-live="polite"></span>
+          <button type="button" id="mais" class="redondo" aria-label="Aumentar a quantidade">+</button>
+        </div>
+      </div>
+      <p id="caixa-escolha" class="caixa" role="status" hidden></p>
+      <button type="button" id="adicionar" class="principal"><span id="botao-adicionar"></span><span id="total-escolha"></span></button>
+    </div>
+  </section>
+
+  <section id="tela-carrinho" class="tela" hidden>
+    <div class="carrinho-topo">
+      <button type="button" id="voltar" class="voltar"><span class="seta"></span><span id="texto-voltar"></span></button>
+      <h2 id="titulo-carrinho"></h2>
+      <div id="itens" class="itens"></div>
+      <div id="caixa-carrinho" class="caixa" role="status" hidden>
+        <strong id="caixa-carrinho-titulo"></strong>
+        <span id="caixa-carrinho-detalhe"></span>
+      </div>
+    </div>
+    <footer class="rodape">
+      <div class="total"><span class="rotulo-total">Total</span><strong id="total-carrinho"></strong></div>
+      <button type="button" id="pagar" class="principal centro" disabled></button>
+      <p id="nota-pagamento" class="nota-pagamento"></p>
+    </footer>
+  </section>
+</div>
+<script type="module" src="app.js"></script>
+</body>
 </html>
