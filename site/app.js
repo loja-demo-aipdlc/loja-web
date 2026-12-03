@@ -5,13 +5,18 @@ import {
   escolherValor,
   alterarQuantidade,
   pedidoAdicionar,
-  aposAdicionar,
   pedidoMais,
-  aposMais,
   diminuir,
   voltarVitrine,
   descreverEscolha,
   descreverCarrinho,
+  sessaoInicial,
+  trocarCliente,
+  comecarAdicao,
+  comecarConsulta,
+  concluirAdicao,
+  concluirConsulta,
+  controlesDisponiveis,
 } from './tela.js';
 
 // API do ambiente de produção (URL da função). Não há segredo no site.
@@ -68,6 +73,7 @@ function montar(config) {
 
   const clienteSel = $('cliente');
   for (const id of CLIENTES_DEMO) clienteSel.append(el('option', id, { value: id }));
+  let sessao = sessaoInicial(clienteSel.value);
 
   const consultar = (pedido) =>
     consultarLimites({ fetch: window.fetch.bind(window), config, apiUrl: API_URL, ...pedido });
@@ -84,6 +90,7 @@ function montar(config) {
     $('botao-adicionar').textContent = d.botao;
     $('total-escolha').textContent = nb(d.total);
     $('qtd').textContent = d.quantidade;
+    $('adicionar').disabled = !controlesDisponiveis(sessao).adicionar;
     $('menos').disabled = !d.podeMenos;
     $('mais').disabled = !d.podeMais;
     cartao($('cartao-escolha'), d.valores.find((v) => v.selecionado)?.rotulo);
@@ -110,6 +117,7 @@ function montar(config) {
       cartao(mini);
       const menos = el('button', '\u2212', { type: 'button', class: 'redondo', 'aria-label': 'Tirar uma unidade' });
       const mais = el('button', '+', { type: 'button', class: 'redondo', 'aria-label': 'Adicionar uma unidade' });
+      mais.disabled = !controlesDisponiveis(sessao).mais;
       menos.addEventListener('click', () => aoDiminuir(n));
       mais.addEventListener('click', () => aoMais(n));
       const qtd = el('div', undefined, { class: 'qtd' });
@@ -139,9 +147,10 @@ function montar(config) {
   // Consulta o carrinho atual (sem `add`) e redesenha.
   async function atualizar() {
     const minha = ++sequencia;
+    const { ticket } = comecarConsulta(sessao);
     desenhar();
-    const r = await consultar({ customerId: clienteSel.value, items: estado.items });
-    if (minha !== sequencia) return;
+    const r = await consultar({ customerId: sessao.cliente, items: estado.items });
+    if (minha !== sequencia || concluirConsulta(sessao, ticket).descartada) return;
     base = r;
     desenhar();
   }
@@ -152,21 +161,24 @@ function montar(config) {
     return atualizar();
   }
 
-  async function aoAdicionar() {
-    const r = await consultar(pedidoAdicionar(estado, clienteSel.value));
-    const novo = aposAdicionar(estado, r);
-    if (novo.visao === 'carrinho') return mudou(novo);
+  // Adicionar (escolha) e + (carrinho): uma consulta por vez; o clique sem ticket é ignorado.
+  async function adicionar(pedido, indice) {
+    const comeco = comecarAdicao(sessao);
+    if (!comeco.ticket) return;
+    sessao = comeco.sessao;
+    const antes = estado;
+    desenhar();
+    const r = await consultar(pedido(antes, sessao.cliente));
+    const fim = concluirAdicao(sessao, comeco.ticket, antes, r, indice);
+    if (fim.descartada) return;
+    sessao = fim.sessao;
+    if (fim.estado.items !== antes.items || fim.estado.visao !== antes.visao) return mudou(fim.estado);
     aviso = r.ativo === false ? undefined : r;
     desenhar();
   }
 
-  async function aoMais(indice) {
-    const r = await consultar(pedidoMais(estado, clienteSel.value, indice));
-    const novo = aposMais(estado, r, indice);
-    if (novo.items !== estado.items) return mudou(novo);
-    aviso = r.ativo === false ? undefined : r;
-    desenhar();
-  }
+  const aoAdicionar = () => adicionar(pedidoAdicionar);
+  const aoMais = (indice) => adicionar((e, c) => pedidoMais(e, c, indice), indice);
 
   // Valor e quantidade não mudam o carrinho: só redesenha, sem consultar de novo.
   function escolheu(novo) {
@@ -180,6 +192,7 @@ function montar(config) {
   }
 
   clienteSel.addEventListener('change', () => {
+    sessao = trocarCliente(sessao, clienteSel.value);
     base = undefined;
     mudou(estadoInicial());
   });
