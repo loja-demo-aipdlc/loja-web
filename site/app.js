@@ -19,6 +19,7 @@ import {
   concluirConsulta,
   controlesDisponiveis,
 } from './tela.js';
+import { descreverTema } from './tema.js';
 
 // API do ambiente de produção (URL da função). Não há segredo no site.
 const API_URL = 'https://7wlimzniga5q5z5rjvaket5vsm0djgyw.lambda-url.us-east-1.on.aws';
@@ -259,5 +260,10 @@ if (flagLigada(config)) {
   document.head.append(el('link', undefined, { rel: 'stylesheet', href: FONTE }));
   $('pagina').hidden = true;
   $('limites').hidden = false;
+  const tema = descreverTema(config);
+  if (tema.classe) {
+    $('limites').classList.add(tema.classe);
+    document.querySelector('#tela-escolha .topo').insertAdjacentHTML('afterbegin', tema.enfeite);
+  }
   await montar(config)();
 }
