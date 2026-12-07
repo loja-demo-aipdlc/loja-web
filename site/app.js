@@ -112,6 +112,7 @@ function montar(config) {
     $('botao-adicionar').textContent = d.botao;
     $('total-escolha').textContent = nb(d.total);
     $('qtd').textContent = d.quantidade;
+    $('maximo-escolha').textContent = d.maximo;
     const livres = controlesDisponiveis(sessao);
     $('adicionar').disabled = !livres.adicionar;
     $('menos').disabled = !livres.quantidade || !d.podeMenos;
