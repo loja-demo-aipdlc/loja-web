@@ -43,6 +43,12 @@ main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
   transform: rotate(45deg); border-radius: 1px;
 }
 
+/* seletor de gift card da vitrine (3b) */
+.gift-cards { display: flex; gap: 8px; margin-bottom: 12px; }
+.gift-cards button { height: 34px; padding: 0 16px; border-radius: 17px; background: var(--cinza); font-weight: 800; font-size: 14px; }
+.gift-cards button[aria-pressed="true"] { background: var(--verde); color: #fff; }
+.gift-cards button:disabled { opacity: .45; cursor: default; }
+
 /* escolha */
 .topo { background: var(--verde); color: #fff; padding: 16px 20px 30px; display: flex; flex-direction: column; align-items: center; flex: 1; }
 .nav { align-self: flex-start; display: flex; align-items: center; font-weight: 700; font-size: 16px; height: 32px; }
@@ -97,6 +103,11 @@ main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
 #caixa-carrinho { margin: 0 -4px; border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
 #caixa-carrinho strong { font-size: 16px; font-weight: 800; }
 #caixa-carrinho span { color: var(--suave); font-size: 15px; line-height: 1.4; }
+#caixa-carrinho .saldos { display: flex; flex-direction: column; gap: 12px; }
+#caixa-carrinho .saldos:empty { display: none; }
+#caixa-carrinho .saldo { display: flex; flex-direction: column; gap: 4px; }
+#caixa-carrinho .saldo + .saldo { border-top: 1px solid rgba(29, 26, 51, .12); padding-top: 12px; }
+#caixa-carrinho .saldo em { font-style: normal; font-weight: 800; font-size: 13px; color: var(--suave); }
 #caixa-carrinho.barrado span, #caixa-carrinho.falha span { color: inherit; }
 
 .rodape { padding: 0 20px 24px; border-top: 0; }

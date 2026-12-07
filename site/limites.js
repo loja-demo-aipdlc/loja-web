@@ -71,6 +71,22 @@ function valida(r) {
   );
 }
 
+// Saldo de cada gift card do carrinho (`por_sku`). Entrada fora do contrato é ignorada.
+function lerPorSku(bruto) {
+  const saida = {};
+  for (const [sku, v] of Object.entries(bruto)) {
+    if (!v || !v.ainda_cabe || !inteiro(v.ainda_cabe.valor_cents) || !inteiro(v.ainda_cabe.unidades)) continue;
+    if (!inteiro(v.saldo_pedido_cents) || !inteiro(v.saldo_mes_cents) || !TIPOS.includes(v.limite_que_restringe)) continue;
+    saida[sku] = {
+      aindaCabe: { valor: formatarReais(v.ainda_cabe.valor_cents), unidades: v.ainda_cabe.unidades },
+      saldoPedido: formatarReais(v.saldo_pedido_cents),
+      saldoMes: formatarReais(v.saldo_mes_cents),
+      limiteQueRestringe: v.limite_que_restringe,
+    };
+  }
+  return saida;
+}
+
 // Pergunta à API o que ainda cabe (e, com `add`, se o item entra).
 export async function consultarLimites({ fetch, config, apiUrl, customerId, items, add }) {
   if (!flagLigada(config)) return { ativo: false };
@@ -85,6 +101,7 @@ export async function consultarLimites({ fetch, config, apiUrl, customerId, item
     if (!resposta.ok) return { ...FALHA };
     const r = await resposta.json();
     if (!valida(r)) return { ...FALHA };
+    const porSku = r.por_sku && typeof r.por_sku === 'object' ? lerPorSku(r.por_sku) : null;
     const atingido = r.barrado
       ? { tipo: r.limite_atingido.tipo, limite: r.limite_atingido.limite, disponivel: r.limite_atingido.disponivel }
       : null;
@@ -98,6 +115,8 @@ export async function consultarLimites({ fetch, config, apiUrl, customerId, item
       limiteQueRestringe: r.limite_que_restringe,
       limiteAtingido: atingido,
       mensagem: r.mensagem,
+      sku: typeof r.sku === 'string' ? r.sku : null,
+      porSku,
     };
   } catch {
     return { ...FALHA };
