@@ -1,7 +1,7 @@
 {
  "componente": "checkout-api",
  "rota": "POST /carrinho/limites",
- "origem": "respostas reais do código do loja-checkout-api (fatia 1, merge 095c839), com a flag limite-proprio-hospedamais ligada, geradas no processo",
+ "origem": "respostas reais do código do loja-checkout-api (fatias 1, 2d e 3a, merge 31c6f0c), com a flag limite-proprio-hospedamais ligada, geradas no processo",
  "url_producao": "https://7wlimzniga5q5z5rjvaket5vsm0djgyw.lambda-url.us-east-1.on.aws",
  "flag_desligada": "a rota responde 404 para qualquer corpo",
  "clientes_simulados": {
@@ -12,7 +12,6 @@
   "c-mes-2000": 200000,
   "c-mes-2500": 250000
  },
- "sku": "hospedamais",
  "valores": "centavos",
  "exemplos": [
   {
@@ -32,7 +31,9 @@
     "limite_que_restringe": "pedido",
     "barrado": false,
     "limite_atingido": null,
-    "mensagem": "Ainda cabem R$ 2.000 e 5 unidades neste pedido."
+    "mensagem": "Ainda cabem R$ 2.000 e 5 unidades neste pedido.",
+    "sku": "hospedamais",
+    "por_sku": {}
    }
   },
   {
@@ -58,7 +59,19 @@
     "limite_que_restringe": "pedido",
     "barrado": false,
     "limite_atingido": null,
-    "mensagem": "Ainda cabem R$ 1.000 e 3 unidades neste pedido."
+    "mensagem": "Ainda cabem R$ 1.000 e 3 unidades neste pedido.",
+    "sku": "hospedamais",
+    "por_sku": {
+     "hospedamais": {
+      "ainda_cabe": {
+       "valor_cents": 100000,
+       "unidades": 3
+      },
+      "saldo_pedido_cents": 100000,
+      "saldo_mes_cents": 200000,
+      "limite_que_restringe": "pedido"
+     }
+    }
    }
   },
   {
@@ -84,7 +97,19 @@
     "limite_que_restringe": "mes",
     "barrado": false,
     "limite_atingido": null,
-    "mensagem": "Ainda cabem R$ 500 e 3 unidades neste mês."
+    "mensagem": "Ainda cabem R$ 500 e 3 unidades neste mês.",
+    "sku": "hospedamais",
+    "por_sku": {
+     "hospedamais": {
+      "ainda_cabe": {
+       "valor_cents": 50000,
+       "unidades": 3
+      },
+      "saldo_pedido_cents": 100000,
+      "saldo_mes_cents": 50000,
+      "limite_que_restringe": "mes"
+     }
+    }
    }
   },
   {
@@ -110,7 +135,19 @@
     "limite_que_restringe": "unidades",
     "barrado": false,
     "limite_atingido": null,
-    "mensagem": "Não cabem mais unidades neste pedido. O valor que ainda cabe é R$ 1.750."
+    "mensagem": "Não cabem mais unidades neste pedido. O valor que ainda cabe é R$ 1.750.",
+    "sku": "hospedamais",
+    "por_sku": {
+     "hospedamais": {
+      "ainda_cabe": {
+       "valor_cents": 175000,
+       "unidades": 0
+      },
+      "saldo_pedido_cents": 175000,
+      "saldo_mes_cents": 275000,
+      "limite_que_restringe": "unidades"
+     }
+    }
    }
   },
   {
@@ -145,7 +182,19 @@
      "limite": 200000,
      "disponivel": 50000
     },
-    "mensagem": "Limite do pedido atingido: o limite é de R$ 2.000 por pedido e ainda cabem R$ 500. Você pode diminuir a quantidade ou o valor."
+    "mensagem": "Limite do pedido atingido: o limite é de R$ 2.000 por pedido e ainda cabem R$ 500. Você pode diminuir a quantidade ou o valor.",
+    "sku": "hospedamais",
+    "por_sku": {
+     "hospedamais": {
+      "ainda_cabe": {
+       "valor_cents": 0,
+       "unidades": 0
+      },
+      "saldo_pedido_cents": 0,
+      "saldo_mes_cents": 50000,
+      "limite_que_restringe": "pedido"
+     }
+    }
    }
   },
   {
@@ -174,7 +223,19 @@
      "limite": 300000,
      "disponivel": 50000
     },
-    "mensagem": "Limite do mês atingido: o limite é de R$ 3.000 por mês e ainda cabem R$ 500 neste mês. Você pode diminuir o valor ou esperar o próximo mês."
+    "mensagem": "Limite do mês atingido: o limite é de R$ 3.000 por mês e ainda cabem R$ 500 neste mês. Você pode diminuir o valor ou esperar o próximo mês.",
+    "sku": "hospedamais",
+    "por_sku": {
+     "hospedamais": {
+      "ainda_cabe": {
+       "valor_cents": 0,
+       "unidades": 3
+      },
+      "saldo_pedido_cents": 100000,
+      "saldo_mes_cents": 0,
+      "limite_que_restringe": "mes"
+     }
+    }
    }
   },
   {
@@ -209,7 +270,19 @@
      "limite": 5,
      "disponivel": 1
     },
-    "mensagem": "Limite de unidades atingido: o limite é de 5 unidades por pedido e ainda cabem 1 unidade. Você pode diminuir a quantidade."
+    "mensagem": "Limite de unidades atingido: o limite é de 5 unidades por pedido e ainda cabe 1 unidade. Você pode diminuir a quantidade.",
+    "sku": "hospedamais",
+    "por_sku": {
+     "hospedamais": {
+      "ainda_cabe": {
+       "valor_cents": 170000,
+       "unidades": 0
+      },
+      "saldo_pedido_cents": 170000,
+      "saldo_mes_cents": 270000,
+      "limite_que_restringe": "unidades"
+     }
+    }
    }
   },
   {
@@ -234,7 +307,19 @@
     "limite_que_restringe": "pedido",
     "barrado": false,
     "limite_atingido": null,
-    "mensagem": "Ainda cabem R$ 1.900 e 4 unidades neste pedido."
+    "mensagem": "Ainda cabem R$ 1.900 e 4 unidades neste pedido.",
+    "sku": "hospedamais",
+    "por_sku": {
+     "hospedamais": {
+      "ainda_cabe": {
+       "valor_cents": 190000,
+       "unidades": 4
+      },
+      "saldo_pedido_cents": 190000,
+      "saldo_mes_cents": 290000,
+      "limite_que_restringe": "pedido"
+     }
+    }
    }
   },
   {
@@ -247,6 +332,260 @@
    "resposta": {
     "detail": "cliente desconhecido"
    }
+  },
+  {
+   "caso": "CA-13 carrinho misto: adicionar RotaJá que cabe",
+   "pedido": {
+    "customer_id": "c-mes-0",
+    "items": [
+     {
+      "sku": "hospedamais",
+      "unit_cents": 50000,
+      "quantity": 3
+     }
+    ],
+    "add": {
+     "sku": "rotaja",
+     "unit_cents": 20000,
+     "quantity": 1
+    }
+   },
+   "status": 200,
+   "resposta": {
+    "ainda_cabe": {
+     "valor_cents": 30000,
+     "unidades": 1
+    },
+    "saldo_pedido_cents": 30000,
+    "saldo_mes_cents": 80000,
+    "limite_que_restringe": "pedido",
+    "barrado": false,
+    "limite_atingido": null,
+    "mensagem": "Ainda cabem R$ 300 e 1 unidade de RotaJá neste pedido.",
+    "sku": "rotaja",
+    "por_sku": {
+     "hospedamais": {
+      "ainda_cabe": {
+       "valor_cents": 50000,
+       "unidades": 2
+      },
+      "saldo_pedido_cents": 50000,
+      "saldo_mes_cents": 150000,
+      "limite_que_restringe": "pedido"
+     },
+     "rotaja": {
+      "ainda_cabe": {
+       "valor_cents": 30000,
+       "unidades": 1
+      },
+      "saldo_pedido_cents": 30000,
+      "saldo_mes_cents": 80000,
+      "limite_que_restringe": "pedido"
+     }
+    }
+   }
+  },
+  {
+   "caso": "CA-13 carrinho misto sem add (saldo de cada gift card)",
+   "pedido": {
+    "customer_id": "c-mes-0",
+    "items": [
+     {
+      "sku": "hospedamais",
+      "unit_cents": 50000,
+      "quantity": 3
+     },
+     {
+      "sku": "rotaja",
+      "unit_cents": 20000,
+      "quantity": 1
+     }
+    ]
+   },
+   "status": 200,
+   "resposta": {
+    "ainda_cabe": {
+     "valor_cents": 50000,
+     "unidades": 2
+    },
+    "saldo_pedido_cents": 50000,
+    "saldo_mes_cents": 150000,
+    "limite_que_restringe": "pedido",
+    "barrado": false,
+    "limite_atingido": null,
+    "mensagem": "Ainda cabem R$ 500 e 2 unidades neste pedido.",
+    "sku": "hospedamais",
+    "por_sku": {
+     "hospedamais": {
+      "ainda_cabe": {
+       "valor_cents": 50000,
+       "unidades": 2
+      },
+      "saldo_pedido_cents": 50000,
+      "saldo_mes_cents": 150000,
+      "limite_que_restringe": "pedido"
+     },
+     "rotaja": {
+      "ainda_cabe": {
+       "valor_cents": 30000,
+       "unidades": 1
+      },
+      "saldo_pedido_cents": 30000,
+      "saldo_mes_cents": 80000,
+      "limite_que_restringe": "pedido"
+     }
+    }
+   }
+  },
+  {
+   "caso": "CA-14 adicionar RotaJá barrado por unidades, HospedaMais não é a causa",
+   "pedido": {
+    "customer_id": "c-mes-0",
+    "items": [
+     {
+      "sku": "hospedamais",
+      "unit_cents": 50000,
+      "quantity": 3
+     },
+     {
+      "sku": "rotaja",
+      "unit_cents": 10000,
+      "quantity": 2
+     }
+    ],
+    "add": {
+     "sku": "rotaja",
+     "unit_cents": 10000,
+     "quantity": 1
+    }
+   },
+   "status": 200,
+   "resposta": {
+    "ainda_cabe": {
+     "valor_cents": 20000,
+     "unidades": 0
+    },
+    "saldo_pedido_cents": 20000,
+    "saldo_mes_cents": 70000,
+    "limite_que_restringe": "unidades",
+    "barrado": true,
+    "limite_atingido": {
+     "tipo": "unidades",
+     "limite": 2,
+     "disponivel": 0
+    },
+    "mensagem": "Limite de unidades do RotaJá atingido: o limite é de 2 unidades por pedido e não cabe mais nenhuma unidade. Você pode diminuir a quantidade.",
+    "sku": "rotaja",
+    "por_sku": {
+     "hospedamais": {
+      "ainda_cabe": {
+       "valor_cents": 50000,
+       "unidades": 2
+      },
+      "saldo_pedido_cents": 50000,
+      "saldo_mes_cents": 150000,
+      "limite_que_restringe": "pedido"
+     },
+     "rotaja": {
+      "ainda_cabe": {
+       "valor_cents": 20000,
+       "unidades": 0
+      },
+      "saldo_pedido_cents": 20000,
+      "saldo_mes_cents": 70000,
+      "limite_que_restringe": "unidades"
+     }
+    }
+   }
+  },
+  {
+   "caso": "RotaJá barrado pelo pedido (R$ 500)",
+   "pedido": {
+    "customer_id": "c-mes-0",
+    "items": [
+     {
+      "sku": "rotaja",
+      "unit_cents": 30000,
+      "quantity": 1
+     }
+    ],
+    "add": {
+     "sku": "rotaja",
+     "unit_cents": 30000,
+     "quantity": 1
+    }
+   },
+   "status": 200,
+   "resposta": {
+    "ainda_cabe": {
+     "valor_cents": 0,
+     "unidades": 0
+    },
+    "saldo_pedido_cents": 0,
+    "saldo_mes_cents": 40000,
+    "limite_que_restringe": "pedido",
+    "barrado": true,
+    "limite_atingido": {
+     "tipo": "pedido",
+     "limite": 50000,
+     "disponivel": 20000
+    },
+    "mensagem": "Limite do pedido do RotaJá atingido: o limite é de R$ 500 por pedido e ainda cabem R$ 200. Você pode diminuir a quantidade ou o valor.",
+    "sku": "rotaja",
+    "por_sku": {
+     "rotaja": {
+      "ainda_cabe": {
+       "valor_cents": 0,
+       "unidades": 0
+      },
+      "saldo_pedido_cents": 0,
+      "saldo_mes_cents": 40000,
+      "limite_que_restringe": "pedido"
+     }
+    }
+   }
+  },
+  {
+   "caso": "adicionar 1 RotaJá de R$ 50 com o carrinho vazio",
+   "pedido": {
+    "customer_id": "c-mes-1000",
+    "items": [],
+    "add": {
+     "sku": "rotaja",
+     "unit_cents": 5000,
+     "quantity": 1
+    }
+   },
+   "status": 200,
+   "resposta": {
+    "ainda_cabe": {
+     "valor_cents": 45000,
+     "unidades": 1
+    },
+    "saldo_pedido_cents": 45000,
+    "saldo_mes_cents": 95000,
+    "limite_que_restringe": "pedido",
+    "barrado": false,
+    "limite_atingido": null,
+    "mensagem": "Ainda cabem R$ 450 e 1 unidade de RotaJá neste pedido.",
+    "sku": "rotaja",
+    "por_sku": {
+     "rotaja": {
+      "ainda_cabe": {
+       "valor_cents": 45000,
+       "unidades": 1
+      },
+      "saldo_pedido_cents": 45000,
+      "saldo_mes_cents": 95000,
+      "limite_que_restringe": "pedido"
+     }
+    }
+   }
   }
- ]
+ ],
+ "skus": {
+  "hospedamais": "limite próprio: 5 unidades, R$ 2.000 por pedido, R$ 3.000 por mês",
+  "rotaja": "limite comum: 2 unidades, R$ 500 por pedido, R$ 1.000 por mês; mês simulado em R$ 0"
+ },
+ "campos_novos_3a": "sku: de qual gift card os campos de topo falam (o do add; sem add, hospedamais). por_sku: por gift card presente em items ou add, com ainda_cabe, saldo_pedido_cents, saldo_mes_cents e limite_que_restringe (contando o add, mesmo barrado)"
 }

@@ -10,6 +10,7 @@ import {
   voltarVitrine,
   descreverEscolha,
   descreverCarrinho,
+  escolherGiftCard,
   sessaoInicial,
   trocarCliente,
   comecarAdicao,
@@ -40,6 +41,26 @@ const CARTAO_SVG = `<svg viewBox="0 0 260 350" xmlns="http://www.w3.org/2000/svg
 <text class="preco" x="24" y="330" fill="#fbe9c9" font-family="inherit" font-weight="800" font-size="30" ></text>
 </svg>`;
 
+// Ilustração do cartão RotaJá (estrada e carro), no mesmo estilo e tamanho do HospedaMais. Conteúdo fixo.
+const CARTAO_ROTAJA_SVG = `<svg viewBox="0 0 260 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cartão RotaJá">
+<rect x="4" y="4" width="252" height="342" rx="28" fill="#1c3f78" stroke="#3a74c8" stroke-width="8"/>
+<rect x="86" y="24" width="88" height="14" rx="7" fill="#fff"/>
+<text x="24" y="86" fill="#fbe9c9" font-family="inherit" font-weight="800" font-size="25">RotaJá</text>
+<circle cx="172" cy="148" r="50" fill="#fbc46a"/>
+<path d="M8 252C70 200 160 206 252 238V300H8Z" fill="#2b5fae"/>
+<path d="M8 296H252V318Q252 342 228 342H32Q8 342 8 318Z" fill="#12274a"/>
+<polygon points="118,226 142,226 214,300 46,300" fill="#3b3f4e"/>
+<polygon points="128,230 132,230 134,300 124,300" fill="#fbf3e3"/>
+<rect x="104" y="262" width="62" height="20" rx="6" fill="#f2452d"/>
+<path d="M114 262L122 249H148L156 262Z" fill="#f2452d"/>
+<path d="M124 261L128 252H144L148 261Z" fill="#cfe6ff"/>
+<circle cx="120" cy="283" r="7" fill="#12274a"/>
+<circle cx="152" cy="283" r="7" fill="#12274a"/>
+<rect x="158" y="268" width="8" height="6" fill="#fcc419"/>
+<text class="preco" x="24" y="330" fill="#fbe9c9" font-family="inherit" font-weight="800" font-size="30" ></text>
+</svg>`;
+const CARTOES = { hospedamais: CARTAO_SVG, rotaja: CARTAO_ROTAJA_SVG };
+
 // Só na exibição: o espaço depois de R$ não separa o símbolo do número na quebra de linha.
 const nb = (t) => (typeof t === 'string' ? t.replace(/R\$ /g, 'R$\u00a0') : t);
 
@@ -52,8 +73,8 @@ function el(tag, texto, atributos = {}) {
 
 const $ = (id) => document.getElementById(id);
 
-function cartao(destino, preco) {
-  destino.innerHTML = CARTAO_SVG;
+function cartao(destino, preco, sku = 'hospedamais') {
+  destino.innerHTML = CARTOES[sku] ?? CARTAO_SVG;
   destino.querySelector('.preco').textContent = nb(preco ?? '');
 }
 
@@ -95,7 +116,14 @@ function montar(config) {
     $('adicionar').disabled = !livres.adicionar;
     $('menos').disabled = !livres.quantidade || !d.podeMenos;
     $('mais').disabled = !livres.quantidade || !d.podeMais;
-    cartao($('cartao-escolha'), d.valores.find((v) => v.selecionado)?.rotulo);
+    cartao($('cartao-escolha'), d.valores.find((v) => v.selecionado)?.rotulo, estado.sku);
+    const gifts = $('gift-cards');
+    gifts.replaceChildren();
+    for (const g of d.giftCards) {
+      const b = el('button', g.nome, { type: 'button', 'data-sku': g.sku, 'aria-pressed': String(g.selecionado) });
+      b.disabled = !livres.valor;
+      gifts.append(b);
+    }
     const valores = $('valores');
     valores.replaceChildren();
     for (const v of d.valores) {
@@ -118,7 +146,7 @@ function montar(config) {
     itens.replaceChildren();
     d.itens.forEach((i, n) => {
       const mini = el('div', undefined, { class: 'miniatura' });
-      cartao(mini);
+      cartao(mini, undefined, i.sku);
       const menos = el('button', '\u2212', { type: 'button', class: 'redondo', 'aria-label': 'Tirar uma unidade' });
       const mais = el('button', '+', { type: 'button', class: 'redondo', 'aria-label': 'Adicionar uma unidade' });
       const livres = controlesDisponiveis(sessao);
@@ -135,11 +163,18 @@ function montar(config) {
       itens.append(linha);
     });
     const c = $('caixa-carrinho');
-    c.hidden = d.caixa.titulo == null && d.caixa.detalhe == null;
+    c.hidden = d.caixa.titulo == null && d.caixa.detalhe == null && d.caixa.porGiftCard.length === 0;
     c.className = `caixa ${d.caixa.classe}`.trim();
     $('caixa-carrinho-titulo').textContent = nb(d.caixa.titulo ?? '');
     $('caixa-carrinho-titulo').hidden = d.caixa.titulo == null;
     $('caixa-carrinho-detalhe').textContent = nb(d.caixa.detalhe ?? '');
+    const lista = $('caixa-carrinho-lista');
+    lista.replaceChildren();
+    for (const g of d.caixa.porGiftCard) {
+      const bloco = el('div', undefined, { class: 'saldo', 'data-sku': g.sku });
+      bloco.append(el('em', g.nome), el('strong', g.titulo), el('span', g.detalhe));
+      lista.append(bloco);
+    }
   }
 
   function desenhar() {
@@ -201,6 +236,10 @@ function montar(config) {
     sessao = trocarCliente(sessao, clienteSel.value);
     base = undefined;
     mudou(estadoInicial());
+  });
+  $('gift-cards').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-sku]');
+    if (b) escolheu(escolherGiftCard(estado, b.dataset.sku));
   });
   $('valores').addEventListener('click', (ev) => {
     const b = ev.target.closest('button[data-valor]');
