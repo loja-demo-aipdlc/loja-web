@@ -162,6 +162,7 @@ export function descreverEscolha(estado, consulta) {
     quantidade: estado.quantidade,
     podeMenos: estado.quantidade > QUANTIDADE_MIN,
     podeMais: estado.quantidade < g.quantidadeMax,
+    maximo: `até ${g.quantidadeMax} unidades por pedido`,
     caixa,
     botao: 'Adicionar',
     total: reais(estado.valor * estado.quantidade),
