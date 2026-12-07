@@ -191,10 +191,7 @@ export function descreverCarrinho(estado, consulta) {
       const porGiftCard = SKUS.filter((k) => chaves.includes(k)).map((k) => blocoSaldo(k, consulta.porSku[k]));
       caixa = { classe: '', titulo: null, detalhe: null, porGiftCard };
     } else if (consulta.aindaCabe.unidades === 0 || consulta.aindaCabe.valor === reais(0)) {
-      // Decisão do PO no G3 (loja-web#7): sem unidades, o bloco do gift card diz que não cabe mais nenhum.
-      const semUnidades = chaves.length === 1 && consulta.porSku[SKU_PADRAO].aindaCabe.unidades === 0;
-      const porGiftCard = semUnidades ? [blocoSaldo(SKU_PADRAO, consulta.porSku[SKU_PADRAO])] : [];
-      caixa = { classe: '', titulo: null, detalhe: consulta.mensagem, porGiftCard };
+      caixa = { classe: '', titulo: null, detalhe: consulta.mensagem, porGiftCard: [] };
     } else {
       caixa = { classe: '', titulo: tituloSaldo(consulta), detalhe: detalheSaldo(consulta), porGiftCard: [] };
     }
