@@ -171,6 +171,12 @@ export function descreverEscolha(estado, consulta) {
 const plural = (n) => (n === 1 ? 'gift card' : 'gift cards');
 const tituloSaldo = (s) => `Você ainda pode adicionar ${s.aindaCabe.valor} e ${s.aindaCabe.unidades} ${plural(s.aindaCabe.unidades)}`;
 const detalheSaldo = (s) => `Neste pedido, restam ${s.saldoPedido}. No mês, restam ${s.saldoMes}.`;
+const blocoSaldo = (sku, s) => ({
+  sku,
+  nome: GIFT_CARDS[sku].nome,
+  titulo: s.aindaCabe.unidades === 0 ? `Não cabe mais nenhum ${GIFT_CARDS[sku].nome} neste pedido` : tituloSaldo(s),
+  detalhe: detalheSaldo(s),
+});
 
 export function descreverCarrinho(estado, consulta) {
   let caixa = { classe: '', titulo: null, detalhe: null, porGiftCard: [] };
@@ -182,15 +188,13 @@ export function descreverCarrinho(estado, consulta) {
       caixa = { classe: 'barrado', titulo: null, detalhe: consulta.mensagem, porGiftCard: [] };
     } else if (chaves.length > 0 && !(chaves.length === 1 && chaves[0] === SKU_PADRAO)) {
       // Carrinho com RotaJá: o saldo de cada gift card vem de por_sku.
-      const porGiftCard = SKUS.filter((k) => chaves.includes(k)).map((k) => ({
-        sku: k,
-        nome: GIFT_CARDS[k].nome,
-        titulo: tituloSaldo(consulta.porSku[k]),
-        detalhe: detalheSaldo(consulta.porSku[k]),
-      }));
+      const porGiftCard = SKUS.filter((k) => chaves.includes(k)).map((k) => blocoSaldo(k, consulta.porSku[k]));
       caixa = { classe: '', titulo: null, detalhe: null, porGiftCard };
     } else if (consulta.aindaCabe.unidades === 0 || consulta.aindaCabe.valor === reais(0)) {
-      caixa = { classe: '', titulo: null, detalhe: consulta.mensagem, porGiftCard: [] };
+      // Decisão do PO no G3 (loja-web#7): sem unidades, o bloco do gift card diz que não cabe mais nenhum.
+      const semUnidades = chaves.length === 1 && consulta.porSku[SKU_PADRAO].aindaCabe.unidades === 0;
+      const porGiftCard = semUnidades ? [blocoSaldo(SKU_PADRAO, consulta.porSku[SKU_PADRAO])] : [];
+      caixa = { classe: '', titulo: null, detalhe: consulta.mensagem, porGiftCard };
     } else {
       caixa = { classe: '', titulo: tituloSaldo(consulta), detalhe: detalheSaldo(consulta), porGiftCard: [] };
     }
