@@ -43,7 +43,7 @@ test('uow-loja-2026-0212 CA-01: o enfeite é conteúdo fixo, sem script nem dado
 test('uow-loja-2026-0212 CA-02: todo o CSS do tema fica atrás da classe fim-de-ano', () => {
   const i = css.indexOf(MARCA);
   assert.ok(i > 0, 'o CSS do tema precisa começar com o comentário "/* tema fim-de-ano"');
-  const tema = css.slice(i);
+  const tema = css.slice(i).replace(/\/\*[\s\S]*?\*\//g, '');
   const seletores = [...tema.matchAll(/(?:^|\})\s*([^{}@]+)\{/g)].map((m) => m[1].trim());
   assert.ok(seletores.length >= 4, 'esperava as regras do tema');
   for (const lista of seletores) {
