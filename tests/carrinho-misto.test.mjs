@@ -570,12 +570,33 @@ test('uow-loja-2026-0209 CA-13 decisão do PO no G3 (loja-web#7): com 1 ou mais 
   assert.ok(!textos(d.caixa).includes('Não cabe mais nenhum'));
 });
 
-test('uow-loja-2026-0209 CA-04 decisão do PO no G3 (loja-web#7): HospedaMais sem unidades usa o nome dele no título "Não cabe mais nenhum HospedaMais neste pedido"', async () => {
+test('uow-loja-2026-0209 CA-04 decisão do PO no G3 (loja-web#7): carrinho só de HospedaMais sem unidades não muda, sem bloco por gift card e com título e detalhe da 2c', async () => {
   const e = estadoCom('hospedamais', 50, 1, [HOSPEDA(50, 5)], 'carrinho');
   const d = descreverCarrinho(e, await consulta('CA-04'));
-  assert.deepEqual(
-    d.caixa.porGiftCard.map((g) => [g.sku, g.titulo, g.detalhe]),
-    [['hospedamais', 'Não cabe mais nenhum HospedaMais neste pedido', 'Neste pedido, restam R$ 1.750. No mês, restam R$ 2.750.']],
-  );
+  assert.deepEqual(d.caixa.porGiftCard, []);
+  assert.equal(d.caixa.titulo, null);
+  assert.equal(d.caixa.detalhe, exemplo('CA-04').resposta.mensagem);
+  semPalavraProibida(textos(d));
+});
+
+test('uow-loja-2026-0209 CA-04 decisão do PO no G3 (loja-web#7): carrinho misto com HospedaMais sem unidades usa o nome dele no título "Não cabe mais nenhum HospedaMais neste pedido"', async () => {
+  const ex = structuredClone(exemplo('CA-13 carrinho misto sem add'));
+  ex.pedido.items = [
+    { sku: 'hospedamais', unit_cents: 5000, quantity: 5 },
+    { sku: 'rotaja', unit_cents: 20000, quantity: 1 },
+  ];
+  ex.resposta.por_sku.hospedamais = {
+    ainda_cabe: { valor_cents: 0, unidades: 0 },
+    saldo_pedido_cents: 175000,
+    saldo_mes_cents: 275000,
+    limite_que_restringe: 'unidades',
+  };
+  const e = estadoCom('hospedamais', 50, 1, [HOSPEDA(50, 5), ROTAJA(200, 1)], 'carrinho');
+  const d = descreverCarrinho(e, await consultarEx(ex));
+  const hospeda = d.caixa.porGiftCard.find((g) => g.sku === 'hospedamais');
+  assert.equal(hospeda.titulo, 'Não cabe mais nenhum HospedaMais neste pedido');
+  assert.equal(hospeda.detalhe, 'Neste pedido, restam R$ 1.750. No mês, restam R$ 2.750.');
+  const rotaja = d.caixa.porGiftCard.find((g) => g.sku === 'rotaja');
+  assert.equal(rotaja.titulo, 'Você ainda pode adicionar R$ 300 e 1 gift card');
   semPalavraProibida(textos(d));
 });
