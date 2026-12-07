@@ -532,3 +532,50 @@ test('uow-loja-2026-0209 CA-13 CA-14: nenhum rótulo da vitrine nem do carrinho 
   }
   semPalavraProibida(textos(descreverEscolha(estadoCom('rotaja', 100, 1), null)));
 });
+
+// ---------- decisão do PO no G3 (loja-web#7): título do bloco sem unidades ----------
+
+// O caso de CA-14 consultado sem add, depois de 2 RotaJá no carrinho: a API aceita (barrado false) e o
+// por_sku do RotaJá fica com 0 unidades. Só `barrado`, `limite_atingido` e `mensagem` mudam em relação à fixture.
+function ca14SemAdd() {
+  const ex = structuredClone(exemplo('CA-14'));
+  delete ex.pedido.add;
+  ex.resposta.barrado = false;
+  ex.resposta.limite_atingido = null;
+  ex.resposta.mensagem = 'Não cabem mais unidades neste pedido. O valor que ainda cabe é R$ 200.';
+  return ex;
+}
+
+test('uow-loja-2026-0209 CA-14 decisão do PO no G3 (loja-web#7): RotaJá sem unidades no carrinho, o título do bloco é "Não cabe mais nenhum RotaJá neste pedido" e o detalhe não muda', async () => {
+  const e = estadoCom('hospedamais', 100, 1, [HOSPEDA(500, 3), ROTAJA(100, 2)], 'carrinho');
+  const d = descreverCarrinho(e, await consultarEx(ca14SemAdd()));
+  assert.equal(d.caixa.classe, '');
+  assert.deepEqual(
+    d.caixa.porGiftCard.map((g) => [g.sku, g.nome, g.titulo, g.detalhe]),
+    [
+      ['hospedamais', 'HospedaMais', 'Você ainda pode adicionar R$ 500 e 2 gift cards', 'Neste pedido, restam R$ 500. No mês, restam R$ 1.500.'],
+      ['rotaja', 'RotaJá', 'Não cabe mais nenhum RotaJá neste pedido', 'Neste pedido, restam R$ 200. No mês, restam R$ 700.'],
+    ],
+  );
+  semPalavraProibida(textos(d));
+});
+
+test('uow-loja-2026-0209 CA-13 decisão do PO no G3 (loja-web#7): com 1 ou mais unidades o título continua "Você ainda pode adicionar R$ X e N gift card(s)"', async () => {
+  const e = estadoCom('hospedamais', 100, 1, [HOSPEDA(500, 3), ROTAJA(200, 1)], 'carrinho');
+  const d = descreverCarrinho(e, await consulta('CA-13 carrinho misto sem add'));
+  assert.deepEqual(d.caixa.porGiftCard.map((g) => g.titulo), [
+    'Você ainda pode adicionar R$ 500 e 2 gift cards',
+    'Você ainda pode adicionar R$ 300 e 1 gift card',
+  ]);
+  assert.ok(!textos(d.caixa).includes('Não cabe mais nenhum'));
+});
+
+test('uow-loja-2026-0209 CA-04 decisão do PO no G3 (loja-web#7): HospedaMais sem unidades usa o nome dele no título "Não cabe mais nenhum HospedaMais neste pedido"', async () => {
+  const e = estadoCom('hospedamais', 50, 1, [HOSPEDA(50, 5)], 'carrinho');
+  const d = descreverCarrinho(e, await consulta('CA-04'));
+  assert.deepEqual(
+    d.caixa.porGiftCard.map((g) => [g.sku, g.titulo, g.detalhe]),
+    [['hospedamais', 'Não cabe mais nenhum HospedaMais neste pedido', 'Neste pedido, restam R$ 1.750. No mês, restam R$ 2.750.']],
+  );
+  semPalavraProibida(textos(d));
+});
