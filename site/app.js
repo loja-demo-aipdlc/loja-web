@@ -277,6 +277,7 @@ function prepararEntrar(config) {
   $('entrar-form').addEventListener('submit', (ev) => ev.preventDefault());
   let tela = telaInicial(config);
   $('abrir-entrar-texto').textContent = t.abrir;
+  document.querySelector('#tela-escolha .nav').style.alignSelf = 'stretch'; // o botão vai para a ponta direita do topo
   $('abrir-entrar').addEventListener('click', () => { tela = proximaTela(tela, 'abrir'); mostrarTela(tela); });
   $('entrar-voltar').addEventListener('click', () => { tela = proximaTela(tela, 'voltar'); mostrarTela(tela); });
 }
