@@ -18,6 +18,6 @@ export function descreverEntrar(config) {
     senha: 'Senha',
     esqueci: 'Esqueci a senha',
     entrar: 'Entrar',
-    semConvite: 'Ainda não tem convite? Peça para a pessoa que administra a demo.',
+    semConvite: 'Ainda não tem convite?\nPeça para a pessoa que administra a demo.',
   };
 }

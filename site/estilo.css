@@ -140,7 +140,7 @@ body:has(#entrar:not([hidden])) { background: #0e5c47; }
 #entrar input::placeholder { color: #6b6880; }
 #entrar .entrar-esqueci { align-self: flex-end; padding: 0; border: 0; background: none; color: #0e5c47; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 #entrar .entrar-botao { height: 56px; border: 0; border-radius: 28px; background: #0e5c47; color: #fff; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
-#entrar .entrar-sem-convite { text-align: center; font-size: 14px; line-height: 20px; font-weight: 500; color: #6b6880; }
+#entrar .entrar-sem-convite { white-space: pre-line; text-align: center; font-size: 14px; line-height: 20px; font-weight: 500; color: #6b6880; }
 
 /* tema fim-de-ano (uow-loja-2026-0212): só vale com a flag "fim-de-ano" ligada, que põe a classe em #limites */
 #limites.fim-de-ano { --verde: #131b3a; --verde-claro: #243063; }
