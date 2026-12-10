@@ -120,6 +120,28 @@ main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
 /* o espaço depois de R$ em negrito fica estreito na fonte: um pouco mais de respiro */
 .valores button, .principal span, .total strong, .item-preco, .caixa, #caixa-carrinho { word-spacing: .12em; }
 
+/* tela entrar (signin-demo): modo demo, design B da uow-loja-2026-0213. Tudo atrás de #entrar. */
+body:has(#entrar:not([hidden])) { background: #0e5c47; }
+#entrar {
+  box-sizing: border-box; max-width: 390px; min-height: 100vh; margin: 0 auto;
+  display: flex; flex-direction: column; background: #0e5c47; color: #1d1a33;
+  font-family: "Plus Jakarta Sans", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+#entrar *, #entrar *::before, #entrar *::after { box-sizing: border-box; }
+#entrar p, #entrar h1 { margin: 0; }
+#entrar .entrar-topo { padding: 56px 24px 40px; display: flex; flex-direction: column; gap: 6px; color: #fff; }
+#entrar .entrar-marca { font-size: 15px; font-weight: 700; color: #fff0dc; }
+#entrar .entrar-titulo { font-size: 34px; line-height: 40px; font-weight: 800; letter-spacing: -0.3px; max-width: 9em; }
+#entrar .entrar-etiqueta { align-self: flex-start; margin-top: 10px; padding: 6px 14px; border-radius: 20px; background: #fff0dc; color: #0e5c47; font-size: 13px; font-weight: 800; }
+#entrar .entrar-painel { flex: 1; display: flex; flex-direction: column; gap: 18px; padding: 24px 20px; background: #fff; border-radius: 32px 32px 0 0; }
+#entrar .entrar-campo { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700; }
+#entrar input { height: 54px; padding: 0 16px; border: 0; border-radius: 16px; background: #eeedf3; color: #1d1a33; font: inherit; font-size: 15px; font-weight: 500; }
+#entrar input::placeholder { color: #6b6880; }
+#entrar .entrar-esqueci { align-self: flex-end; padding: 0; border: 0; background: none; color: #0e5c47; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+#entrar .entrar-botao { height: 56px; border: 0; border-radius: 28px; background: #0e5c47; color: #fff; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
+#entrar .entrar-sem-convite { white-space: pre-line; text-align: center; font-size: 14px; line-height: 20px; font-weight: 500; color: #6b6880; }
+
 /* tema fim-de-ano (uow-loja-2026-0212): só vale com a flag "fim-de-ano" ligada, que põe a classe em #limites */
 #limites.fim-de-ano { --verde: #131b3a; --verde-claro: #243063; }
 #limites.fim-de-ano .topo { position: relative; overflow: hidden; }
