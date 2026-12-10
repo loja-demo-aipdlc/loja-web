@@ -20,7 +20,7 @@ import {
   controlesDisponiveis,
 } from './tela.js';
 import { descreverTema } from './tema.js';
-import { entrarDemoLigado, descreverEntrar } from './entrar.js';
+import { entrarDemoLigado, descreverEntrar, telaInicial, proximaTela } from './entrar.js';
 
 // API do ambiente de produção (URL da função). Não há segredo no site.
 const API_URL = 'https://7wlimzniga5q5z5rjvaket5vsm0djgyw.lambda-url.us-east-1.on.aws';
@@ -257,10 +257,14 @@ function montar(config) {
 }
 
 // Tela de entrar do modo demo (uow-loja-2026-0213), atrás da flag signin-demo. Só a tela: nada é enviado.
-function mostrarEntrar(config) {
+// uow-loja-2026-0214: a vitrine continua sendo a tela inicial; o botão "Entrar" abre esta tela.
+function mostrarTela(tela) {
+  $('limites').hidden = tela !== 'vitrine';
+  $('entrar').hidden = tela !== 'entrar';
+}
+
+function prepararEntrar(config) {
   const t = descreverEntrar(config);
-  document.head.append(el('link', undefined, { rel: 'stylesheet', href: FONTE }));
-  $('pagina').hidden = true;
   $('entrar-marca').textContent = t.marca;
   $('entrar-titulo').textContent = t.titulo;
   $('entrar-etiqueta').textContent = t.etiqueta;
@@ -268,15 +272,22 @@ function mostrarEntrar(config) {
   $('entrar-rotulo-senha').textContent = t.senha;
   $('entrar-esqueci').textContent = t.esqueci;
   $('entrar-botao').textContent = t.entrar;
+  $('entrar-voltar').textContent = t.voltar;
   $('entrar-sem-convite').textContent = t.semConvite;
   $('entrar-form').addEventListener('submit', (ev) => ev.preventDefault());
-  $('entrar').hidden = false;
+  let tela = telaInicial(config);
+  $('abrir-entrar-texto').textContent = t.abrir;
+  document.querySelector('#tela-escolha .nav').style.alignSelf = 'stretch'; // o botão vai para a ponta direita do topo
+  $('abrir-entrar').addEventListener('click', () => { tela = proximaTela(tela, 'abrir'); mostrarTela(tela); });
+  $('entrar-voltar').addEventListener('click', () => { tela = proximaTela(tela, 'voltar'); mostrarTela(tela); });
 }
 
 const config = await carregarConfig();
 if (entrarDemoLigado(config)) {
-  mostrarEntrar(config);
-} else if (flagLigada(config)) {
+  prepararEntrar(config);
+  $('abrir-entrar').hidden = false;
+}
+if (flagLigada(config)) {
   document.head.append(el('link', undefined, { rel: 'stylesheet', href: FONTE }));
   $('pagina').hidden = true;
   $('limites').hidden = false;
