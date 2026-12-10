@@ -67,7 +67,8 @@ test('CA-05: flag desligada: app.js só mostra a tela de entrar se a flag estive
 test('CA-05: todo o CSS da tela de entrar fica atrás de #entrar', () => {
   const i = css.indexOf(MARCA);
   assert.ok(i > 0, 'o CSS precisa começar com o comentário "/* tela entrar (signin-demo)"');
-  const bloco = css.slice(i).replace(/\/\*[\s\S]*?\*\//g, '');
+  const fim = css.indexOf('/* tema fim-de-ano', i);
+  const bloco = css.slice(i, fim > 0 ? fim : undefined).replace(/\/\*[\s\S]*?\*\//g, '');
   const seletores = [...bloco.matchAll(/(?:^|\})\s*([^{}@]+)\{/g)].map((m) => m[1].trim());
   assert.ok(seletores.length >= 8, 'esperava as regras da tela');
   for (const lista of seletores) {
@@ -79,7 +80,9 @@ test('CA-05: todo o CSS da tela de entrar fica atrás de #entrar', () => {
 });
 
 test('CA-02: o visual do design: verde no topo, etiqueta creme, botão verde de 56 px', () => {
-  const bloco = css.slice(css.indexOf(MARCA));
+  const ini = css.indexOf(MARCA);
+  const fim = css.indexOf('/* tema fim-de-ano', ini);
+  const bloco = css.slice(ini, fim > 0 ? fim : undefined);
   assert.match(bloco, /#0e5c47/i);
   assert.match(bloco, /#fff0dc/i);
   assert.match(bloco, /#entrar \.entrar-botao\s*\{[^}]*height:\s*56px/);
