@@ -34,7 +34,7 @@ test('CA-02: os textos do design B (modo demo, só com convite)', () => {
   assert.equal(t.senha, 'Senha');
   assert.equal(t.esqueci, 'Esqueci a senha');
   assert.equal(t.entrar, 'Entrar');
-  assert.equal(t.semConvite, 'Ainda não tem convite? Peça para a pessoa que administra a demo.');
+  assert.equal(t.semConvite, 'Ainda não tem convite?\nPeça para a pessoa que administra a demo.'); // duas linhas, como no design
 });
 
 test('CA-03: o modo demo não oferece Criar conta nem Google', () => {
@@ -86,4 +86,10 @@ test('CA-02: o visual do design: verde no topo, etiqueta creme, botão verde de 
   assert.match(bloco, /#0e5c47/i);
   assert.match(bloco, /#fff0dc/i);
   assert.match(bloco, /#entrar \.entrar-botao\s*\{[^}]*height:\s*56px/);
+});
+
+test('CA-02 (revisão do PR): o texto do convite quebra a linha depois de "convite?", como no design', () => {
+  const bloco = css.slice(css.indexOf(MARCA));
+  assert.match(bloco, /#entrar \.entrar-sem-convite\s*\{[^}]*white-space:\s*pre-line/);
+  assert.match(descreverEntrar(LIGADA).semConvite, /^Ainda não tem convite\?\nPeça para/);
 });
