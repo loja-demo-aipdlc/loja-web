@@ -20,6 +20,7 @@ import {
   controlesDisponiveis,
 } from './tela.js';
 import { descreverTema } from './tema.js';
+import { entrarDemoLigado, descreverEntrar } from './entrar.js';
 
 // API do ambiente de produção (URL da função). Não há segredo no site.
 const API_URL = 'https://7wlimzniga5q5z5rjvaket5vsm0djgyw.lambda-url.us-east-1.on.aws';
@@ -255,8 +256,27 @@ function montar(config) {
   return atualizar;
 }
 
+// Tela de entrar do modo demo (uow-loja-2026-0213), atrás da flag signin-demo. Só a tela: nada é enviado.
+function mostrarEntrar(config) {
+  const t = descreverEntrar(config);
+  document.head.append(el('link', undefined, { rel: 'stylesheet', href: FONTE }));
+  $('pagina').hidden = true;
+  $('entrar-marca').textContent = t.marca;
+  $('entrar-titulo').textContent = t.titulo;
+  $('entrar-etiqueta').textContent = t.etiqueta;
+  $('entrar-rotulo-email').textContent = t.email;
+  $('entrar-rotulo-senha').textContent = t.senha;
+  $('entrar-esqueci').textContent = t.esqueci;
+  $('entrar-botao').textContent = t.entrar;
+  $('entrar-sem-convite').textContent = t.semConvite;
+  $('entrar-form').addEventListener('submit', (ev) => ev.preventDefault());
+  $('entrar').hidden = false;
+}
+
 const config = await carregarConfig();
-if (flagLigada(config)) {
+if (entrarDemoLigado(config)) {
+  mostrarEntrar(config);
+} else if (flagLigada(config)) {
   document.head.append(el('link', undefined, { rel: 'stylesheet', href: FONTE }));
   $('pagina').hidden = true;
   $('limites').hidden = false;

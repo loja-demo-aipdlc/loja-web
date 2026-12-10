@@ -3,6 +3,23 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Loja Demo</title><link rel="stylesheet" href="estilo.css"></head>
 <body>
 <main id="pagina"><h1>Loja Demo</h1><p>Loja fictícia de demonstração. A tela de gift cards chega pela uow-loja-2026-0209.</p></main>
+<section id="entrar" hidden>
+  <header class="entrar-topo">
+    <p id="entrar-marca" class="entrar-marca"></p>
+    <h1 id="entrar-titulo" class="entrar-titulo"></h1>
+    <p id="entrar-etiqueta" class="entrar-etiqueta"></p>
+  </header>
+  <form id="entrar-form" class="entrar-painel" novalidate>
+    <label class="entrar-campo"><span id="entrar-rotulo-email"></span><input id="entrar-email" type="email" autocomplete="username" placeholder="voce@email.com"></label>
+    <div class="entrar-campo">
+      <label for="entrar-senha" id="entrar-rotulo-senha"></label>
+      <input id="entrar-senha" type="password" autocomplete="current-password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;">
+      <button type="button" id="entrar-esqueci" class="entrar-esqueci"></button>
+    </div>
+    <button type="submit" id="entrar-botao" class="entrar-botao"></button>
+    <p id="entrar-sem-convite" class="entrar-sem-convite"></p>
+  </form>
+</section>
 <div id="limites" hidden>
   <div class="demo">
     <label>Cliente <select id="cliente"></select></label>
