@@ -71,7 +71,9 @@ test('0214 CA-04: sem backend: nenhum fetch novo em entrar.js e o formulário co
 test('0214 CA-04: o CSS novo fica atrás de #entrar ou de #limites .abrir-entrar, e o botão nasce escondido', () => {
   const i = css.indexOf('/* botão entrar na vitrine (signin-demo)');
   assert.ok(i > 0, 'esperava o bloco "/* botão entrar na vitrine (signin-demo)"');
-  const bloco = css.slice(i).replace(/\/\*[\s\S]*?\*\//g, '');
+  const fim = css.indexOf('/* tela entrar (signin-demo)', i);
+  assert.ok(fim > i, 'o bloco do botão vem antes do bloco da tela de entrar');
+  const bloco = css.slice(i, fim).replace(/\/\*[\s\S]*?\*\//g, '');
   const seletores = [...bloco.matchAll(/(?:^|\})\s*([^{}@]+)\{/g)].map((m) => m[1].trim());
   assert.ok(seletores.length >= 1);
   for (const lista of seletores) {
@@ -89,5 +91,6 @@ test('0214 design B: botão com contorno branco e ícone de pessoa; Voltar com c
 
 test('0214 CA-05: flag desligada: o botão nunca é mostrado fora do bloco da flag', () => {
   const fora = app.replace(/if \(entrarDemoLigado\(config\)\) \{[\s\S]*?\n\}\n/, '');
+  assert.match(app, /if \(entrarDemoLigado\(config\)\) \{[^}]*abrir-entrar'\)\.hidden = false/);
   assert.doesNotMatch(fora, /abrir-entrar'\)\.hidden = false/);
 });
