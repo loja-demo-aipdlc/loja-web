@@ -120,6 +120,10 @@ main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
 /* o espaço depois de R$ em negrito fica estreito na fonte: um pouco mais de respiro */
 .valores button, .principal span, .total strong, .item-preco, .caixa, #caixa-carrinho { word-spacing: .12em; }
 
+/* botão entrar na vitrine (signin-demo): uow-loja-2026-0214, design B. Só aparece com a flag (nasce hidden). */
+#limites .abrir-entrar { margin-left: auto; height: 34px; padding: 0 14px 0 10px; display: flex; align-items: center; gap: 6px; border: 2px solid #fff; border-radius: 17px; background: none; color: #fff; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+#limites .abrir-entrar[hidden] { display: none; }
+
 /* tela entrar (signin-demo): modo demo, design B da uow-loja-2026-0213. Tudo atrás de #entrar. */
 body:has(#entrar:not([hidden])) { background: #0e5c47; }
 #entrar {
@@ -140,6 +144,7 @@ body:has(#entrar:not([hidden])) { background: #0e5c47; }
 #entrar input::placeholder { color: #6b6880; }
 #entrar .entrar-esqueci { align-self: flex-end; padding: 0; border: 0; background: none; color: #0e5c47; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 #entrar .entrar-botao { height: 56px; border: 0; border-radius: 28px; background: #0e5c47; color: #fff; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
+#entrar .entrar-voltar { height: 52px; margin-top: -6px; border: 2px solid #0e5c47; border-radius: 26px; background: none; color: #0e5c47; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
 #entrar .entrar-sem-convite { white-space: pre-line; text-align: center; font-size: 14px; line-height: 20px; font-weight: 500; color: #6b6880; }
 
 /* tema fim-de-ano (uow-loja-2026-0212): só vale com a flag "fim-de-ano" ligada, que põe a classe em #limites */
